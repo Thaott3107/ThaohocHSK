@@ -358,6 +358,57 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 /* bài dịch */
 
 
+
+/* tổng hợp từ vựng / ngữ pháp */
+.sidebar .nav-item{text-align:left;}
+.sum-entry{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:18px;}
+.sum-card{font:inherit;text-align:left;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:20px 8px 20px 8px;padding:20px;cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;}
+.sum-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--jade);}
+.sum-card-ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans SC',sans-serif;font-size:26px;font-weight:700;margin-bottom:4px;}
+.sum-card.v .sum-card-ic{background:var(--jade-soft);color:var(--jade);}
+.sum-card.g .sum-card-ic{background:var(--gold-soft);color:var(--gold-deep);}
+.sum-card-t{font-weight:800;font-size:18px;}
+.sum-card-d{font-size:14px;color:var(--ink-soft);line-height:1.5;}
+.sum-card-go{font-weight:800;font-size:14px;margin-top:4px;}
+.sum-card.v .sum-card-go{color:var(--jade);}
+.sum-card.g .sum-card-go{color:var(--gold-deep);}
+.sum-hero{display:flex;gap:16px;align-items:flex-start;margin:6px 0 12px;}
+.sum-ic{flex:0 0 64px;height:64px;border-radius:18px;background:var(--surface-strong);color:var(--brand-solid);font-family:'Noto Sans SC',sans-serif;font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.sum-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.sum-chip{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink-soft);}
+.sum-chip b{color:var(--ink);}
+.sum-note{background:var(--gold-soft);color:var(--gold-deep);border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:600;margin-bottom:14px;max-width:900px;}
+.sum-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;max-width:900px;position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;}
+.sum-search{flex:1;min-width:220px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;font-size:14.5px;background:var(--paper);color:var(--ink);}
+.sum-search:focus{outline:none;border-color:var(--jade);}
+.sum-filter{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink);}
+.sum-star{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink-soft);}
+.sum-star input{accent-color:var(--gold);width:16px;height:16px;}
+.sum-list{display:flex;flex-direction:column;gap:16px;max-width:900px;}
+.sum-sec{background:var(--paper);border:1px solid var(--line);border-radius:18px 8px 18px 8px;padding:16px 18px;}
+.sum-sec-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-family:'Noto Sans SC',sans-serif;font-weight:700;font-size:16px;}
+.sum-badge{font-family:inherit;font-size:12px;font-weight:800;background:var(--jade);color:#fff;border-radius:999px;padding:4px 10px;}
+.sum-sec-sub{font-family:inherit;font-weight:500;font-size:13px;color:var(--muted);}
+.sum-table{display:flex;flex-direction:column;}
+.sum-tr{display:grid;grid-template-columns:90px 130px 110px 1fr 60px;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:14px;}
+.sum-tr:last-child{border-bottom:0;}
+.sum-th{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;}
+.sum-h{font-family:'Noto Sans SC',sans-serif;font-size:19px;font-weight:600;}
+.sum-p{color:var(--jade);font-weight:600;}
+.sum-t{color:var(--muted);font-size:12.5px;}
+.sum-m{color:var(--ink-soft);}
+.sum-act{display:flex;align-items:center;gap:6px;justify-content:flex-end;}
+.sum-st{color:var(--gold);font-size:16px;}
+.sum-g{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--bg);}
+.sum-g summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:11px 14px;font-weight:700;}
+.sum-g summary::-webkit-details-marker{display:none;}
+.sum-g[open] .sum-chev{transform:rotate(180deg);}
+.sum-chev{color:var(--muted);transition:transform .15s;}
+.sum-ge{padding:0 14px 8px;font-size:14px;color:var(--ink-soft);line-height:1.6;}
+.sum-ex{margin:0 14px 10px;padding:8px 12px;background:var(--paper);border-radius:10px;font-size:14px;}
+.sum-ex .hanzi{font-family:'Noto Sans SC',sans-serif;font-size:16px;}
+.sum-ex .spk-btn{display:inline-flex;vertical-align:-4px;}
+@media(max-width:700px){.sum-tr{grid-template-columns:70px 1fr 40px;}.sum-tr .sum-t,.sum-th .sum-t,.sum-th span:nth-child(3){display:none;}.sum-tr .sum-p{grid-column:2;}.sum-tr .sum-m{grid-column:1/3;font-size:13px;}.sum-tr .sum-act{grid-column:3;grid-row:1;}.sum-th{display:none;}}
 /* màn hình chọn khóa học */
 .home-hero{max-width:900px;margin-bottom:22px;}
 .home-mark{font-family:'Noto Sans SC',sans-serif;font-size:15px;font-weight:700;color:var(--jade);letter-spacing:.2em;margin-bottom:6px;}
@@ -905,6 +956,8 @@ u.bad{color:var(--danger);font-weight:700;}
     <button class="nav-item" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Chọn khóa học</button>
     <button class="nav-item" data-go="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Tổng quan</button>
     <button class="nav-item" data-go="path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20c4-8 12-8 16-16"/><circle cx="4" cy="20" r="2"/><circle cx="20" cy="4" r="2"/></svg>Lộ trình học</button>
+    <button class="nav-item" data-go="vocabSum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Tổng hợp từ vựng</button>
+    <button class="nav-item" data-go="gramSum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Tổng hợp ngữ pháp</button>
     <button class="nav-item" data-go="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Ôn từ sai</button>
     <button class="nav-item" data-go="mock" data-page="mock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>Thi thử HSK3</button>
     <button class="nav-item" id="navOverallQuiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Kiểm tra tổng thể</button>
@@ -2667,6 +2720,8 @@ function render(){
   const main = document.getElementById('main');
   if(state.page==='home') main.innerHTML = renderHome();
   else if(state.page==='dashboard') main.innerHTML = renderDashboard();
+  else if(state.page==='vocabSum') main.innerHTML = renderVocabSummary();
+  else if(state.page==='gramSum') main.innerHTML = renderGrammarSummary();
   else if(state.page==='path') main.innerHTML = renderPath();
   else if(state.page==='review') main.innerHTML = renderReview();
   else if(state.page==='lesson') main.innerHTML = renderLesson(state.currentLesson);
@@ -2684,6 +2739,60 @@ function render(){
   if(ttsSupported && ttsVoices.length) populateVoiceSelects();
 }
 
+/* -------- Tổng hợp từ vựng & ngữ pháp (bản giao diện) -------- */
+function sumHead(icon, title, sub, chips){
+  return `<button class="back-link" data-go="dashboard">← Về tổng quan</button>
+  <div class="sum-hero">
+    <div class="sum-ic">${icon}</div>
+    <div><h1 class="page-title">${title}</h1><p class="page-sub">${sub}</p>
+      <div class="sum-chips">${chips.map(c=>`<span class="sum-chip"><b>${c[0]}</b> ${c[1]}</span>`).join('')}</div></div>
+  </div>
+  <div class="sum-note">🛠 Đây là bản thiết kế giao diện. Cách sắp xếp và nội dung tổng hợp sẽ được hoàn thiện theo hướng dẫn chi tiết của bạn.</div>`;
+}
+function sumToolbar(kind, ls){
+  return `<div class="sum-tools" data-sum="${kind}">
+    <input class="sum-search" type="search" placeholder="${kind==='v'?'Tìm chữ Hán, pinyin hoặc nghĩa…':'Tìm điểm ngữ pháp, cấu trúc…'}">
+    <select class="sum-filter"><option value="all">Tất cả các bài</option>${ls.map(l=>`<option value="${l.id}">Bài ${l.id}</option>`).join('')}</select>
+    ${kind==='v'? `<label class="sum-star"><input type="checkbox" class="sum-staronly"> Chỉ từ gắn sao</label>`:''}
+  </div>`;
+}
+function renderVocabSummary(){
+  const ls = curLessons().filter(l=>l.vocab.length);
+  const total = ls.reduce((n,l)=>n+l.vocab.length,0);
+  const stars = ls.reduce((n,l)=>n+l.vocab.filter(v=>isStarred(l.id,v.h)).length,0);
+  return sumHead('词','Tổng hợp từ vựng',`Toàn bộ từ vựng ${LEVELS[state.currentLevel].name} theo từng bài.`,
+      [[total,'từ vựng'],[ls.length,'bài học'],[stars,'từ gắn sao']])
+  + sumToolbar('v', ls)
+  + `<div class="sum-list" id="sumList">${ls.map(l=>`
+    <section class="sum-sec" data-lid="${l.id}">
+      <header class="sum-sec-h"><span class="sum-badge">Bài ${l.id}</span><span class="hanzi">${l.cn}</span><span class="sum-sec-sub">${l.title} · ${l.vocab.length} từ</span></header>
+      <div class="sum-table">
+        <div class="sum-tr sum-th"><span>Chữ Hán</span><span>Pinyin</span><span>Loại từ</span><span>Nghĩa</span><span></span></div>
+        ${l.vocab.map(v=>`<div class="sum-tr" data-q="${(v.h+' '+v.p+' '+v.m).toLowerCase().replace(/"/g,'')}" data-st="${isStarred(l.id,v.h)?1:0}">
+          <span class="hanzi sum-h">${v.h}</span><span class="sum-p">${v.p}</span><span class="sum-t">${v.type||''}</span><span class="sum-m">${v.m}</span>
+          <span class="sum-act">${isStarred(l.id,v.h)?'<span class="sum-st">★</span>':''}${spkBtn(v.h,'small')}</span></div>`).join('')}
+      </div>
+    </section>`).join('')}
+    <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`;
+}
+function renderGrammarSummary(){
+  const ls = curLessons().filter(l=>l.grammar && l.grammar.length);
+  const items = ls.reduce((n,l)=>n+l.grammar.filter(g=>!/^Mẹo/.test(g.title)).length,0);
+  const tips = ls.reduce((n,l)=>n+l.grammar.filter(g=>/^Mẹo/.test(g.title)).length,0);
+  return sumHead('法','Tổng hợp ngữ pháp',`Các điểm ngữ pháp ${LEVELS[state.currentLevel].name} theo từng bài.`,
+      [[items,'điểm ngữ pháp'],[tips,'mẹo nhỏ'],[ls.length,'bài học']])
+  + sumToolbar('g', ls)
+  + `<div class="sum-list" id="sumList">${ls.map(l=>`
+    <section class="sum-sec" data-lid="${l.id}">
+      <header class="sum-sec-h"><span class="sum-badge">Bài ${l.id}</span><span class="hanzi">${l.cn}</span><span class="sum-sec-sub">${l.title}</span></header>
+      ${l.grammar.map(g=>`<details class="sum-g" data-q="${(g.title+' '+g.explain).toLowerCase().replace(/"/g,'')}">
+        <summary><span class="sum-gt">${g.title}</span><span class="sum-chev">▾</span></summary>
+        <div class="sum-ge">${g.explain}</div>
+        ${(g.examples||[]).slice(0,3).map(ex=>`<div class="sum-ex"><div class="hanzi">${ex.cn} ${spkBtn(ex.cn,'small')}</div><div class="sum-p">${ex.py}</div><div class="sum-m">${ex.vn}</div></div>`).join('')}
+      </details>`).join('')}
+    </section>`).join('')}
+    <div class="empty sum-none" hidden>Không tìm thấy điểm ngữ pháp phù hợp.</div></div>`;
+}
 /* -------- Màn hình chọn khóa học (mở web là thấy) -------- */
 function renderHome(){
   const card = (key, hz, desc, color)=>{
@@ -2754,15 +2863,19 @@ function renderDashboard(){
     <div class="stat-card red"><div class="stat-num">${Object.keys(curLevelState().wrongWords).length}</div><div class="stat-lbl">Từ cần lưu ý</div></div>
   </div>
 
-  <div class="panel">
-    <h3>Từ vựng cần lưu ý</h3>
-    <p class="hint">Những từ bạn hay trả lời sai nhất, nên ôn lại thường xuyên.</p>
-    ${wrongList.length? wrongList.map(([h,d])=>`
-      <div class="review-row">
-        <div class="rw-word"><span class="rw-h hanzi">${h}</span><span class="rw-p">${d.pinyin}</span><span class="rw-m">${d.meaning}</span></div>
-        <span class="badge-count">sai ${d.count} lần</span>
-      </div>`).join('') : `<div class="empty">Chưa có từ nào cần lưu ý — cứ học tiếp nhé! 🎉</div>`}
-    ${wrongList.length? `<div class="cta-row"><button class="btn btn-primary" data-go="review">Ôn tập ngay</button></div>`:''}
+  <div class="sum-entry">
+    <button class="sum-card v" data-go="vocabSum">
+      <span class="sum-card-ic hanzi">词</span>
+      <span class="sum-card-t">Tổng hợp từ vựng</span>
+      <span class="sum-card-d">Toàn bộ từ vựng của khóa theo từng bài, tìm kiếm và lọc nhanh.</span>
+      <span class="sum-card-go">Mở tổng hợp →</span>
+    </button>
+    <button class="sum-card g" data-go="gramSum">
+      <span class="sum-card-ic hanzi">法</span>
+      <span class="sum-card-t">Tổng hợp ngữ pháp</span>
+      <span class="sum-card-d">Các điểm ngữ pháp và mẹo nhỏ của khóa, kèm ví dụ.</span>
+      <span class="sum-card-go">Mở tổng hợp →</span>
+    </button>
   </div>
 
   <div class="panel">
@@ -4392,6 +4505,23 @@ function attachHandlers(){
       if(page==='quiz'){ quizState = null; }
       go(page, id);
     });
+  });
+  document.querySelectorAll('[data-sum]').forEach(tb=>{
+    const q = tb.querySelector('.sum-search'), f = tb.querySelector('.sum-filter'), so = tb.querySelector('.sum-staronly');
+    const apply = ()=>{
+      const kw = (q.value||'').trim().toLowerCase(), lid = f.value, star = so && so.checked;
+      let any = false;
+      document.querySelectorAll('#sumList .sum-sec').forEach(sec=>{
+        const okL = lid==='all' || sec.dataset.lid===lid; let n = 0;
+        sec.querySelectorAll('[data-q]').forEach(r=>{
+          const ok = okL && (!kw || r.dataset.q.includes(kw)) && (!star || r.dataset.st==='1');
+          r.hidden = !ok; if(ok) n++;
+        });
+        sec.hidden = !n; if(n) any = true;
+      });
+      const none = document.querySelector('#sumList .sum-none'); if(none) none.hidden = any;
+    };
+    q.addEventListener('input', apply); f.addEventListener('change', apply); if(so) so.addEventListener('change', apply);
   });
   document.querySelectorAll('[data-course]').forEach(el=>el.addEventListener('click', ()=>{
     const k = el.dataset.course;
