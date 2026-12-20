@@ -431,9 +431,19 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 .lc-badge.big{font-size:14px;padding:8px 14px;border-radius:12px;}
 .lc-cn{font-family:'Noto Sans SC',sans-serif;font-weight:700;font-size:17px;line-height:1.35;}
 .lc-vn{font-size:13.5px;color:var(--ink-soft);line-height:1.4;}
-.gs-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+.gs-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden;}
+.gs-sum{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;}
+.gs-sum::-webkit-details-marker{display:none;}
+.gs-sum:hover{background:var(--bg);}
+.gs-card.tip .gs-sum:hover{background:transparent;}
+.gs-sum .gs-t{flex:1;margin:0;}
+.gs-meta{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;}
+.gs-chev{width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--ink-soft);transition:transform .15s;flex:0 0 auto;}
+.gs-card[open] .gs-chev{transform:rotate(180deg);background:var(--jade-soft);color:var(--jade);}
+.gs-card[open] .gs-sum{border-bottom:1px dashed var(--line);}
+.gs-body{padding:10px 16px 14px;}
 .gs-card.tip{background:var(--gold-soft);border-color:transparent;}
-.gs-t{font-weight:800;font-size:15.5px;color:var(--cta-deep);margin-bottom:6px;}
+.gs-t{font-weight:800;font-size:15.5px;color:var(--cta-deep);}
 .gs-e{font-size:14px;color:var(--ink-soft);line-height:1.6;}
 .gs-ex{margin-top:8px;background:var(--bg);border-radius:10px;padding:7px 12px;}
 .gs-card.tip .gs-ex{background:var(--paper);}
@@ -2089,11 +2099,13 @@ function renderGrammarSummary(){
   return head + lessonHead(l, 'data-gl-open', `${l.grammar.length} mục`)
   + `<div class="sum-tools" data-sum="g1" data-cur="${l.id}"><input class="sum-search" type="search" placeholder="Tìm trong bài này: điểm ngữ pháp, cấu trúc…"></div>
     <div class="sum-list" id="sumList"><section class="sum-sec" data-lid="${l.id}">
-      ${l.grammar.map(g=>`<div class="gs-card ${isTip(g)?'tip':''}" data-q="${(g.title+' '+g.explain).toLowerCase().replace(/"/g,'')}">
-        <div class="gs-t">${g.title}</div>
-        <div class="gs-e">${gramExplainHtml(g.explain)}</div>
-        ${(g.examples||[]).map(ex=>`<div class="gs-ex"><div class="hanzi gs-ex-cn">${ex.cn} ${spkBtn(ex.cn,'small')}</div><div class="gs-ex-py">${ex.py}</div><div class="gs-ex-vn">${ex.vn}</div></div>`).join('')}
-      </div>`).join('')}
+      ${l.grammar.map(g=>`<details class="gs-card ${isTip(g)?'tip':''}" data-q="${(g.title+' '+g.explain).toLowerCase().replace(/"/g,'')}">
+        <summary class="gs-sum"><span class="gs-t">${g.title}</span><span class="gs-meta">${(g.examples||[]).length? (g.examples||[]).length+' ví dụ':''}</span><span class="gs-chev">▾</span></summary>
+        <div class="gs-body">
+          <div class="gs-e">${gramExplainHtml(g.explain)}</div>
+          ${(g.examples||[]).map(ex=>`<div class="gs-ex"><div class="hanzi gs-ex-cn">${ex.cn} ${spkBtn(ex.cn,'small')}</div><div class="gs-ex-py">${ex.py}</div><div class="gs-ex-vn">${ex.vn}</div></div>`).join('')}
+        </div>
+      </details>`).join('')}
     </section><div class="empty sum-none" hidden>Không tìm thấy điểm ngữ pháp phù hợp.</div></div>`;
 }
 /* -------- Màn hình chọn khóa học (mở web là thấy) -------- */
