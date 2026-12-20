@@ -562,6 +562,9 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 .dc-py{color:var(--jade);font-weight:600;}
 .dc-vn{color:var(--ink-soft);font-style:italic;}
 .dc-extra{background:transparent;color:var(--danger-deep);text-decoration:line-through;}
+.dc-actions{display:flex;justify-content:flex-end;margin-top:6px;}
+.dc-act{font:inherit;font-size:13.5px;font-weight:800;padding:6px 16px;border-radius:10px;border:0;background:var(--cta,#F97316);color:#fff;cursor:pointer;}
+.dc-act.ghost{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line);}
 .dc-big{width:100%;padding:13px !important;font-size:15px !important;margin-top:4px;}
 .dc-score{font-size:15px;margin:4px 0 6px;}
 .dc-hint{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;}
@@ -2559,7 +2562,9 @@ function dictState(key){
   const L = curLevelState();
   if(!L.dictation) L.dictation = {};
   if(!L.dictation[key]) L.dictation[key] = {texts:{}, checked:false, history:[]};
-  return L.dictation[key];
+  const ds = L.dictation[key];
+  if(!ds.done) ds.done = {};
+  return ds;
 }
 /* So khớp từng chữ (bỏ dấu câu): trả về câu đáp án và câu của bạn đã tô màu */
 function dictDiff(ans, mine){
@@ -2586,12 +2591,14 @@ function segsOf(lid, ti){
 }
 function renderDictation(l, t, ti){
   const key = readingCardKey(l.id, ti), ds = dictState(key);
-  const res = t.lines.map((ln,i)=> ds.checked ? dictDiff(ln.cn, ds.texts[i]||'') : null);
+  if(ds.checked && !Object.keys(ds.done).length) t.lines.forEach((_,i)=>ds.done[i]=true);
+  const res = t.lines.map((ln,i)=> ds.done[i] ? dictDiff(ln.cn, ds.texts[i]||'') : null);
   const right = res.filter(r=>r && r.exact).length;
+  const nDone = res.filter(Boolean).length, allDone = nDone===t.lines.length;
   const hist = (ds.history||[]).slice(-5).reverse();
   return `<div class="dc-panel" data-dc-key="${key}" data-dc-ti="${ti}">
     <div class="dc-title">✍️ NGHE CHÉP · <span class="hanzi">听写</span></div>
-    <div class="dc-note">Bấm “Nghe câu” rồi gõ chữ Hán bạn nghe được vào ô tương ứng (không cần gõ dấu câu). Xong bấm “Kiểm tra”.${segsOf(l.id,ti)? ' Âm thanh lấy từ file ghi âm bài khóa.' : ' Bài khóa này chưa có file ghi âm nên tạm dùng giọng đọc máy.'}</div>
+    <div class="dc-note">Bấm “Nghe câu” rồi gõ chữ Hán bạn nghe được vào ô tương ứng (không cần gõ dấu câu), rồi bấm “Kiểm tra” của câu đó hoặc nhấn Enter.${segsOf(l.id,ti)? ' Âm thanh lấy từ file ghi âm bài khóa.' : ' Bài khóa này chưa có file ghi âm nên tạm dùng giọng đọc máy.'}</div>
     <div class="dc-speed">Tốc độ:
       ${segsOf(l.id,ti)
         ? [['0.7','Chậm'],['0.85','Hơi chậm'],['1','Bình thường']].map(([v,lb])=>`<button type="button" class="dc-sp ${String(state.dictSpeed||'1')===v?'on':''}" data-dc-speed="${v}">${lb}</button>`).join('')
@@ -2603,7 +2610,8 @@ function renderDictation(l, t, ti){
       return `<div class="dc-item ${cls}" data-dc-i="${i}">
         <div class="dc-head"><span class="dc-no">Câu ${i+1}</span>${ln.sp? `<span class="dc-sp-name hanzi">· ${ln.sp}</span>`:''}
           <button type="button" class="dc-play" data-dc-play="${i}">🔊 Nghe câu</button></div>
-        <textarea class="dc-input hanzi" rows="2" placeholder="Gõ chữ Hán bạn nghe được" ${ds.checked?'readonly':''}>${(ds.texts[i]||'').replace(/</g,'&lt;')}</textarea>
+        <textarea class="dc-input hanzi" rows="2" placeholder="Gõ chữ Hán bạn nghe được" ${r?'readonly':''}>${(ds.texts[i]||'').replace(/</g,'&lt;')}</textarea>
+        <div class="dc-actions">${r? `<button type="button" class="dc-act ghost" data-dc-redo="${i}">↻ Làm lại câu này</button>` : `<button type="button" class="dc-act" data-dc-check1="${i}">Kiểm tra</button>`}</div>
         ${r? `<div class="dc-res">
             <div class="dc-verdict">${r.exact? '✓ Chính xác' : (ds.texts[i]||'').trim()? `✗ Chưa đúng · khớp ${Math.round(r.ratio*100)}%` : '✗ Chưa làm'}</div>
             ${!r.exact && (ds.texts[i]||'').trim()? `<div class="dc-row"><span class="dc-lbl">Bạn gõ</span><span class="hanzi dc-txt">${r.mineHtml}</span></div>`:''}
@@ -2612,10 +2620,10 @@ function renderDictation(l, t, ti){
             ${ln.vn? `<div class="dc-row"><span class="dc-lbl"></span><span class="dc-vn">${ln.vn}</span></div>`:''}
           </div>`:''}
       </div>`;}).join('')}
-    ${ds.checked? `<div class="dc-score">Kết quả: <b>${right}/${t.lines.length}</b> câu chính xác</div>
-      <div class="dc-hint">Chữ <mark class="tr-miss">tô đỏ</mark> trong đáp án là chữ bạn gõ thiếu hoặc sai; chữ <mark class="dc-extra">gạch</mark> trong câu của bạn là chữ thừa hoặc sai.</div>
-      <button type="button" class="btn btn-primary dc-big" data-dc-reset>Làm lại</button>`
-      : `<button type="button" class="btn btn-primary dc-big" data-dc-check>Kiểm tra</button>`}
+    ${nDone? `<div class="dc-score">${allDone? 'Kết quả' : `Đã kiểm tra ${nDone}/${t.lines.length} câu`}: <b>${right}/${nDone}</b> câu chính xác</div>
+      <div class="dc-hint">Chữ <mark class="tr-miss">tô đỏ</mark> trong đáp án là chữ bạn gõ thiếu hoặc sai; chữ <mark class="dc-extra">gạch</mark> trong câu của bạn là chữ thừa hoặc sai.</div>`:''}
+    ${allDone? `<button type="button" class="btn btn-primary dc-big" data-dc-reset>Làm lại cả bài</button>`
+      : `<button type="button" class="btn btn-ghost dc-big" data-dc-check>Kiểm tra tất cả câu còn lại</button>`}
     ${hist.length? `<div class="dc-hist"><div class="dc-hist-t">Lịch sử nghe chép bài khóa này</div>${hist.map(h=>`<div class="tr-hrow"><span>${h.date}</span><b>${h.correct}/${h.total} câu đúng</b></div>`).join('')}</div>`:''}
   </div>`;
 }
@@ -3977,16 +3985,36 @@ function attachHandlers(){
     }));
     panel.querySelectorAll('[data-dc-rate]').forEach(b=>b.addEventListener('click', ()=>{ state.dictRate = b.dataset.dcRate; saveState(); keepScroll(); }));
     panel.querySelectorAll('[data-dc-speed]').forEach(b=>b.addEventListener('click', ()=>{ state.dictSpeed = b.dataset.dcSpeed; stopSeg(); saveState(); keepScroll(); }));
+    const finish = ()=>{
+      if(t.lines.every((_,i)=>ds.done[i]) && !ds.checked){
+        ds.checked = true;
+        const correct = t.lines.filter((ln,i)=>dictDiff(ln.cn, ds.texts[i]||'').exact).length;
+        const d = new Date();
+        ds.history.push({date: d.toLocaleDateString('vi-VN')+' '+d.toTimeString().slice(0,5), correct, total: t.lines.length});
+      }
+    };
+    const checkOne = i=>{
+      const ta = panel.querySelector(`[data-dc-i="${i}"] .dc-input`); if(ta) ds.texts[i] = ta.value;
+      ds.done[i] = true; finish(); saveState(); keepScroll();
+      const nx = [...document.querySelectorAll(`[data-dc-key="${key}"] .dc-input:not([readonly])`)].find(x=>+x.closest('[data-dc-i]').dataset.dcI>i)
+        || document.querySelector(`[data-dc-key="${key}"] .dc-input:not([readonly])`);
+      if(nx) nx.focus({preventScroll:true});
+    };
+    panel.querySelectorAll('[data-dc-check1]').forEach(b=>b.addEventListener('click', ()=>checkOne(+b.dataset.dcCheck1)));
+    panel.querySelectorAll('.dc-input').forEach(ta=>ta.addEventListener('keydown', e=>{
+      if(e.key==='Enter' && !e.shiftKey && !e.isComposing && !ta.readOnly){ e.preventDefault(); checkOne(+ta.closest('[data-dc-i]').dataset.dcI); }
+    }));
+    panel.querySelectorAll('[data-dc-redo]').forEach(b=>b.addEventListener('click', ()=>{
+      const i = +b.dataset.dcRedo; delete ds.done[i]; ds.texts[i] = ''; ds.checked = false; saveState(); keepScroll();
+      const ta = document.querySelector(`[data-dc-key="${key}"] [data-dc-i="${i}"] .dc-input`); if(ta) ta.focus({preventScroll:true});
+    }));
     const ck = panel.querySelector('[data-dc-check]');
     if(ck) ck.addEventListener('click', ()=>{
-      ds.checked = true;
-      const correct = t.lines.filter((ln,i)=>dictDiff(ln.cn, ds.texts[i]||'').exact).length;
-      const d = new Date();
-      ds.history.push({date: d.toLocaleDateString('vi-VN')+' '+d.toTimeString().slice(0,5), correct, total: t.lines.length});
-      saveState(); keepScroll();
+      panel.querySelectorAll('.dc-input').forEach(ta=>{ ds.texts[+ta.closest('[data-dc-i]').dataset.dcI] = ta.value; });
+      t.lines.forEach((_,i)=>ds.done[i]=true); finish(); saveState(); keepScroll();
     });
     const rs = panel.querySelector('[data-dc-reset]');
-    if(rs) rs.addEventListener('click', ()=>{ ds.texts = {}; ds.checked = false; saveState(); keepScroll(); });
+    if(rs) rs.addEventListener('click', ()=>{ ds.texts = {}; ds.done = {}; ds.checked = false; saveState(); keepScroll(); });
   });
   document.querySelectorAll('[data-rd-tg]').forEach(btn=>btn.addEventListener('click', ()=>{
     const card = btn.closest('[data-rd-card]'); if(!card) return;
