@@ -123,7 +123,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   padding:28px 18px;
   display:flex;flex-direction:column;gap:6px;
   position:sticky;top:0;height:100vh;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a3a3a transparent;
 }
+.sidebar > *{flex-shrink:0;}
+.sidebar::-webkit-scrollbar{width:6px;}
+.sidebar::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:3px;}
 .sidebar-close-btn{
   position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;
   background:var(--jade-soft);color:var(--jade);display:flex;align-items:center;justify-content:center;
