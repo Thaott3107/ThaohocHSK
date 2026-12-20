@@ -1,6 +1,6 @@
 # 汉语路 · HSK3 Academy
 
-Web tự học tiếng Trung HSK 2, HSK 3 (2.0) và HSK 3 (3.0): từ vựng, bài khóa, ngữ pháp, bài dịch, kiểm tra và thi thử.
+Web tự học tiếng Trung với 2 khóa HSK 2 và HSK 3 (chuẩn 3.0): từ vựng, bài khóa, ngữ pháp, bài dịch, nghe chép và kiểm tra.
 
 Mở trang: `index.html` (hoặc qua GitHub Pages).
 
