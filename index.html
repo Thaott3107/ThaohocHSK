@@ -363,18 +363,31 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 .ge-lbl{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--jade);background:var(--jade-soft);border-radius:6px;padding:2px 8px;white-space:nowrap;}
 .ge-txt{flex:1;min-width:0;}
 .sum-tabs{margin-bottom:14px;}
-.tp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;max-width:900px;}
-.tp-chip{font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;}
-.tp-chip b{color:var(--jade);margin-left:2px;}
-.tp-chip.on,.tp-chip:hover{border-color:var(--jade);background:var(--jade-soft);}
-.tp-ic{font-size:20px;}
-.tp-name{font-family:inherit;}
-.tp-table .sum-tr{grid-template-columns:90px 130px 1fr 150px 60px;}
-.tp-srcs{display:flex;flex-wrap:wrap;gap:4px;}
-.tp-src{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;white-space:nowrap;}
-.tp-src.s2{background:var(--gold-soft);color:var(--gold-deep);}
-.tp-src.s3{background:var(--jade-soft);color:var(--jade);}
-@media(max-width:700px){.tp-table .sum-tr{grid-template-columns:70px 1fr 40px;}.tp-table .tp-srcs{grid-column:1/3;}}
+.vk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;max-width:900px;}
+.vk-chip{font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;}
+.vk-chip b{color:var(--jade);margin-left:2px;}
+.vk-chip.on,.vk-chip:hover{border-color:var(--jade);background:var(--jade-soft);}
+.vk-ic{font-size:20px;}
+.vk-name{font-family:inherit;}
+.vk-table .sum-tr{grid-template-columns:90px 130px 1fr 150px 60px;}
+.vk-srcs{display:flex;flex-wrap:wrap;gap:4px;}
+.vk-src{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;white-space:nowrap;}
+.vk-src.s2{background:var(--gold-soft);color:var(--gold-deep);}
+.vk-src.s3{background:var(--jade-soft);color:var(--jade);}
+@media(max-width:700px){.vk-table .sum-tr{grid-template-columns:70px 1fr 40px;}.vk-table .vk-srcs{grid-column:1/3;}}
+.wt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+.wt{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 14px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:168px;transition:border-color .15s ease, box-shadow .15s ease;}
+.wt:hover{border-color:var(--jade);box-shadow:var(--shadow);background:var(--paper);}
+.wt-star{position:absolute;top:8px;right:10px;color:var(--gold);font-size:16px;}
+.wt-h{font-family:'Noto Sans SC',sans-serif;font-size:28px;font-weight:600;line-height:1.25;margin-top:4px;}
+.wt-p{color:var(--jade);font-weight:700;font-size:14px;margin-top:2px;}
+.wt-m{color:var(--ink-soft);font-size:13.5px;line-height:1.45;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;}
+.wt-foot{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);}
+.wt-badges{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start;}
+.vk-sec{padding:16px;}
+.vk-sec-h{display:none;font-weight:800;font-size:15px;margin-bottom:10px;}
+.vk-search .vk-sec-h{display:block;}
+@media(max-width:520px){.wt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.wt{min-height:150px;padding:12px 10px 8px;}.wt-h{font-size:24px;}}
 /* tổng hợp từ vựng / ngữ pháp */
 .sum-list [hidden]{display:none !important;}
 .sidebar .nav-item{text-align:left;}
@@ -1888,27 +1901,30 @@ function topicGroups(){
   if(rest.length) groups.push({c:'khac', n:'Khác (chưa xếp chủ đề)', ws:rest});
   return groups.filter(g=>g.ws.length);
 }
-function srcBadge(s){ return `<span class="tp-src ${s.lv==='hsk2'?'s2':'s3'}">${s.lv==='hsk2'?'HSK 2':'HSK 3'} · B${s.lid}</span>`; }
+function srcBadge(s){ return `<span class="vk-src ${s.lv==='hsk2'?'s2':'s3'}">${s.lv==='hsk2'?'HSK 2':'HSK 3'} · B${s.lid}</span>`; }
+function wordTile(w, badges, star){
+  return `<div class="wt" data-q="${(w.h+' '+w.p+' '+w.m).toLowerCase().replace(/"/g,'')}" data-st="${star?1:0}">
+    ${star? '<span class="wt-star">★</span>':''}
+    <div class="wt-h hanzi">${w.h}</div>
+    <div class="wt-p">${w.p}</div>
+    <div class="wt-m">${w.m}</div>
+    <div class="wt-foot"><span class="wt-badges">${badges}</span>${spkBtn(w.h,'small')}</div>
+  </div>`;
+}
 function renderTopicVocab(){
   const groups = topicGroups();
   const isStar = w=> w.src.some(s=>!!((state.levels[s.lv]||{}).starred||{})[s.lid+'|'+w.h]);
-  return `<div class="tp-chips">${groups.map(g=>`<button type="button" class="tp-chip" data-tp-jump="${g.c}">${TOPIC_ICON[g.c]||'•'} ${g.n} <b>${g.ws.length}</b></button>`).join('')}</div>
-  <div class="sum-tools" data-sum="t">
-    <input class="sum-search" type="search" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…">
-    <select class="sum-filter"><option value="all">Tất cả chủ đề</option>${groups.map(g=>`<option value="${g.c}">${g.n}</option>`).join('')}</select>
+  let cur = state.vocabTopic && groups.some(g=>g.c===state.vocabTopic) ? state.vocabTopic : groups[0].c;
+  return `<div class="vk-chips">${groups.map(g=>`<button type="button" class="vk-chip ${g.c===cur?'on':''}" data-tp-jump="${g.c}">${TOPIC_ICON[g.c]||'•'} ${g.n} <b>${g.ws.length}</b></button>`).join('')}</div>
+  <div class="sum-tools" data-sum="t" data-cur="${cur}">
+    <input class="sum-search" type="search" placeholder="Tìm trong tất cả chủ đề: chữ Hán, pinyin hoặc nghĩa…">
     <label class="sum-star"><input type="checkbox" class="sum-staronly"> Chỉ từ gắn sao</label>
   </div>
-  <div class="sum-list" id="sumList">${groups.map(g=>`
-    <section class="sum-sec" data-lid="${g.c}" id="tp-${g.c}">
-      <header class="sum-sec-h"><span class="tp-ic">${TOPIC_ICON[g.c]||'•'}</span><span class="tp-name">${g.n}</span><span class="sum-sec-sub">${g.ws.length} từ</span></header>
-      <div class="sum-table tp-table">
-        <div class="sum-tr sum-th"><span>Chữ Hán</span><span>Pinyin</span><span>Nghĩa</span><span>Bài</span><span></span></div>
-        ${g.ws.map(w=>{ const st = isStar(w); const ms = [...new Set(w.src.map(s=>s.m))];
-          return `<div class="sum-tr" data-q="${(w.h+' '+w.p+' '+ms.join(' ')).toLowerCase().replace(/"/g,'')}" data-st="${st?1:0}">
-          <span class="hanzi sum-h">${w.h}</span><span class="sum-p">${w.p}</span><span class="sum-m">${ms.join('; ')}</span>
-          <span class="tp-srcs">${w.src.map(srcBadge).join('')}</span>
-          <span class="sum-act">${st?'<span class="sum-st">★</span>':''}${spkBtn(w.h,'small')}</span></div>`;}).join('')}
-      </div>
+  <div class="sum-list vk-mode" id="sumList">${groups.map(g=>`
+    <section class="sum-sec vk-sec" data-lid="${g.c}" ${g.c===cur?'':'hidden'}>
+      <div class="vk-sec-h">${TOPIC_ICON[g.c]||'•'} ${g.n}</div>
+      <div class="wt-grid">${g.ws.map(w=>{ const ms=[...new Set(w.src.map(s=>s.m))];
+        return wordTile({h:w.h,p:w.p,m:ms.join('; ')}, w.src.map(srcBadge).join(''), isStar(w)); }).join('')}</div>
     </section>`).join('')}
     <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`;
 }
@@ -1942,11 +1958,8 @@ function renderVocabSummary(){
   + `<div class="sum-list" id="sumList">${ls.map(l=>`
     <section class="sum-sec" data-lid="${l.id}">
       <header class="sum-sec-h"><span class="sum-badge">Bài ${l.id}</span><span class="hanzi">${l.cn}</span><span class="sum-sec-sub">${l.title} · ${l.vocab.length} từ</span></header>
-      <div class="sum-table">
-        <div class="sum-tr sum-th"><span>Chữ Hán</span><span>Pinyin</span><span>Loại từ</span><span>Nghĩa</span><span></span></div>
-        ${l.vocab.map(v=>`<div class="sum-tr" data-q="${(v.h+' '+v.p+' '+v.m).toLowerCase().replace(/"/g,'')}" data-st="${isStarred(l.id,v.h)?1:0}">
-          <span class="hanzi sum-h">${v.h}</span><span class="sum-p">${v.p}</span><span class="sum-t">${v.type||''}</span><span class="sum-m">${v.m}</span>
-          <span class="sum-act">${isStarred(l.id,v.h)?'<span class="sum-st">★</span>':''}${spkBtn(v.h,'small')}</span></div>`).join('')}
+      <div class="wt-grid">
+        ${l.vocab.map(v=>wordTile(v, `<span class="vk-src ${state.currentLevel==='hsk2'?'s2':'s3'}">${v.type||''}</span>`, isStarred(l.id,v.h))).join('')}
       </div>
     </section>`).join('')}
     <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`);
@@ -3682,14 +3695,15 @@ function attachHandlers(){
   });
   document.querySelectorAll('[data-vsum-mode]').forEach(b=>b.addEventListener('click', ()=>{ state.vocabSumMode = b.dataset.vsumMode; saveState(); render(); }));
   document.querySelectorAll('[data-tp-jump]').forEach(b=>b.addEventListener('click', ()=>{
-    const sel = document.querySelector('[data-sum="t"] .sum-filter'); if(sel){ sel.value = b.dataset.tpJump; sel.dispatchEvent(new Event('change')); }
-    document.querySelectorAll('.tp-chip').forEach(c=>c.classList.toggle('on', c===b));
-    const sec = document.getElementById('tp-'+b.dataset.tpJump); if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
+    state.vocabTopic = b.dataset.tpJump; saveState(); keepScroll();
   }));
   document.querySelectorAll('[data-sum]').forEach(tb=>{
     const q = tb.querySelector('.sum-search'), f = tb.querySelector('.sum-filter'), so = tb.querySelector('.sum-staronly');
+    const topicCur = tb.dataset.cur;
     const apply = ()=>{
-      const kw = (q.value||'').trim().toLowerCase(), lid = f.value, star = so && so.checked;
+      const kw = (q.value||'').trim().toLowerCase(), star = so && so.checked;
+      const lid = f ? f.value : (kw ? 'all' : topicCur);
+      const list = document.getElementById('sumList'); if(list) list.classList.toggle('vk-search', !!(topicCur && kw));
       let any = false;
       document.querySelectorAll('#sumList .sum-sec').forEach(sec=>{
         const okL = lid==='all' || sec.dataset.lid===lid; let n = 0;
@@ -3701,7 +3715,7 @@ function attachHandlers(){
       });
       const none = document.querySelector('#sumList .sum-none'); if(none) none.hidden = any;
     };
-    q.addEventListener('input', apply); f.addEventListener('change', apply); if(so) so.addEventListener('change', apply);
+    q.addEventListener('input', apply); if(f) f.addEventListener('change', apply); if(so) so.addEventListener('change', apply);
   });
   document.querySelectorAll('[data-course]').forEach(el=>el.addEventListener('click', ()=>{
     const k = el.dataset.course;
