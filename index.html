@@ -362,7 +362,21 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 .ge-row{display:flex;gap:10px;align-items:baseline;margin:3px 0;}
 .ge-lbl{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--jade);background:var(--jade-soft);border-radius:6px;padding:2px 8px;white-space:nowrap;}
 .ge-txt{flex:1;min-width:0;}
+.sum-tabs{margin-bottom:14px;}
+.tp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;max-width:900px;}
+.tp-chip{font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;}
+.tp-chip b{color:var(--jade);margin-left:2px;}
+.tp-chip.on,.tp-chip:hover{border-color:var(--jade);background:var(--jade-soft);}
+.tp-ic{font-size:20px;}
+.tp-name{font-family:inherit;}
+.tp-table .sum-tr{grid-template-columns:90px 130px 1fr 150px 60px;}
+.tp-srcs{display:flex;flex-wrap:wrap;gap:4px;}
+.tp-src{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;white-space:nowrap;}
+.tp-src.s2{background:var(--gold-soft);color:var(--gold-deep);}
+.tp-src.s3{background:var(--jade-soft);color:var(--jade);}
+@media(max-width:700px){.tp-table .sum-tr{grid-template-columns:70px 1fr 40px;}.tp-table .tp-srcs{grid-column:1/3;}}
 /* tổng hợp từ vựng / ngữ pháp */
+.sum-list [hidden]{display:none !important;}
 .sidebar .nav-item{text-align:left;}
 .sum-entry{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:18px;}
 .sum-card{font:inherit;text-align:left;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:20px 8px 20px 8px;padding:20px;cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;}
@@ -1851,6 +1865,53 @@ function gramExplainHtml(t){
   for(let i=1;i<parts.length;i+=2) h += `<div class="ge-row"><span class="ge-lbl">${parts[i]}</span><span class="ge-txt">${(parts[i+1]||'').trim()}</span></div>`;
   return h;
 }
+const VOCAB_TOPICS = [{"c":"an","n":"Ăn uống","w":["北京烤鸭","奶茶","蛋糕","鱼","肉","咖啡","菜单","饿","渴","饮料","筷子","勺子","碗","尝","鸡","外卖","方便面","西瓜","新鲜","甜","冰","香蕉","啤酒","请客","做法","酒","盘子","饱","矿泉水","饭馆","点","用","加"]},{"c":"mua","n":"Mua sắm, quần áo & màu sắc","w":["商场","条","裤子","白色","试","红色","绿色","黑色","颜色","礼物","手表","花","双","信用卡","鞋","大衣","黄色","短裤","大小","合适","裙子","公斤","斤","一共","毛","蓝","卡","万","选","选择","包","书包","银行"]},{"c":"dl","n":"Du lịch & giao thông","w":["旅游","接","公交车","车站","远","打车","网上","外国","票","酒店","走路","路上","地铁","站","出国","门票","路","颐和园","机场","机票","飞","行李","箱子","护照","服务台","假期","海","草原","骑","起飞","宾馆","司机","晚点","相机","欢迎","高铁","路口","红绿灯","检票","刷","北京南站","辆","自行车","船","街","马路","景点","游客","外地","南京","地图","出发","留学","出门","离","近","北京大学","来自","英国","城市","地方","地点","国家","方向","拍照","照相","照","照片","山","爬"]},{"c":"tt","n":"Thể thao & vận động","w":["打","篮球","运动","踢","足球","球","跑步","游泳","游","跑","锻炼","体育馆","羽毛球","球场","运动会","练","网球","比赛","得分","体育","运动员","奥运会","刘长春","练习","跳","成绩"]},{"c":"sk","n":"Sức khỏe & cơ thể","w":["手","头","疼","药","身体","药店","眼睛","身高","米","瘦","头发","胖","健康","耳朵","感冒","发烧","住院","腿","病人","出院","开","脚","嘴","脸","个子","高","矮","短","长","低","年轻","舒服","累"]},{"c":"hoc","n":"Học tập & trường lớp","w":["教室","开学","笔","考试","词","本子","错","题","考","教","班","高中","初中","校园","男生","女生","数学","认真","笔记","清楚","黑板","作业","遍","提高","历史","难","复习","外语","页","对话","明白","讲","句","句子","年级","词典","节","图书馆","名人","故事","报纸","电子书","校长","班级","留学生","放学","学期","毕业","水平","意思","懂","画","画笔","画家","难题","回答","容易","了解","方法","有用","查","懂得","努力"]},{"c":"cv","n":"Công việc & văn phòng","w":["办公室","会议","经理","开会","同事","请假","休假","老张","工作日","机会","要求","目标","完成","坚持","发展","解决","办法","办"]},{"c":"gd","n":"Gia đình & con người","w":["爷爷","奶奶","妻子","丈夫","男孩儿","小孩儿","女孩儿","姓","姓名","位","员","服务","夫妻","邻居","客人","老人","大人","阿姨","叔叔","别人","名","自己","出生","生活","文化","东方"]},{"c":"nha","n":"Nhà cửa & đồ dùng","w":["床","门","门口","楼","洗手间","房子","小区","环境","空调","洗衣机","层","花园","灯","冰箱","卫生间","打扫","搬家","搬","纸","沙发","电梯","楼梯","屋子","室","安静","干净","脏","坏","旧","关","打开","洗","间","耳机","充电宝","号码"]},{"c":"tg","n":"Thời gian","w":["一会儿","周","时","小时候","从小","新年","好久","刻","以前","以后","后来","最近","后年","后天","前天","刚才","周末","半天","不久","刚","刚刚","平时","久","已经","马上","终于","开始","结束","季节","四季","春天","夏天","秋天","冬天","直到","先","然后","最后"]},{"c":"thoi","n":"Thời tiết, thiên nhiên & động vật","w":["晴","阴","鸟","马","羊","牛","月亮","太阳","树","刮","风","伞","雨衣","凉快","叶子","开花","公园","河","黄河","草地","动物园","动物","大熊猫","竹子","国宝","野生","养","变","变化","变成","西北","南方","北方","世界"]},{"c":"cx","n":"Cảm xúc, tính cách & đánh giá","w":["快乐","不错","有意思","没意思","笑","着急","热情","客气","不好意思","满意","难看","难过","哈哈","兴趣","感兴趣","爱好","紧张","担心","关心","开心","害怕","生气","聪明","可爱","奇怪","喜爱","相信","希望","怕","放心","感到","心里","愿意","同意","认为","以为","重要","特别","简单","方便","不同","一样","好","好像","像","有名","常见","一般","主要","影响","受到","注意","小心","急","关注"]},{"c":"gt","n":"Giải trí, sở thích & lễ hội","w":["生日","爱情片","过年","跳舞","音乐","会","晚会","节目","表演","游戏","视频","网站","上网","过节","节日","联欢","春节","做客","聊天儿","聊","见面","一起","一块儿"]},{"c":"vt","n":"Phương hướng & vị trí","w":["下面","面","左边","左","右边","右","旁边","后面","外面","上面","里面","前面","中间","附近","面前","身边","到处","以上","以外","往","向","从"]},{"c":"cn","n":"Công nghệ & liên lạc","w":["电","收到","封","邮件","开机","关机","邮箱","发","新闻","声音","笔记本"]},{"c":"dt","n":"Động từ thường dùng","w":["回来","出去","拿","送","回去","过去","进去","下来","上来","上去","下去","进来","等","准备","走","忘","忘记","记得","记","帮","帮忙","帮助","介绍","告诉","换","还","借","放","收","带","丢","不见","发现","需要","打算","决定","检查","分开","结婚","干","进","动","遇到","遇见","经过","离开","继续","参加","得到","发生","听说","照顾","认得","放假","迟到","主意","关系","有关","其实","事情","回","习惯"]},{"c":"ng","n":"Từ ngữ pháp & thường dùng","w":["就","给","让","次","那","有时","但","还是","啊","别","这么","完","每","过","因为","所以","更","快","跟","地","得","比","虽然","但是","这样","那么","着","慢","最","正","可能","那样","只","又","不用","挺","才","一定","别的","除了","一直","总是","比较","该","行","如果","越","必须","极","不但","而且","声","常","差不多","种","其他","为了","好多","几乎","只是","把","当然","差","或者","看来","只能","为","或","的话","一边","被","怎么办","有些","段","根据","可是","全","关于","可","比如","只有","真正","怎样","大概","总","起","只要","应该","咱们","常用","常常","经常","为什么","张","突然","最好"]}];
+/* Từ vựng theo chủ đề. Khóa HSK 3 gộp cả từ HSK 2 + HSK 3; khóa HSK 2 chỉ có từ HSK 2. Từ chưa xếp chủ đề vào nhóm "Khác". */
+const TOPIC_ICON = {an:'🍜',mua:'🛍️',dl:'✈️',tt:'🏀',sk:'🩺',hoc:'📚',cv:'💼',gd:'👨‍👩‍👧',nha:'🏠',tg:'⏰',thoi:'🌤️',cx:'💬',gt:'🎉',vt:'🧭',cn:'📱',dt:'🏃',ng:'🔤',khac:'📦'};
+function topicPool(){
+  const lvls = state.currentLevel==='hsk3v3' ? ['hsk2','hsk3v3'] : [state.currentLevel];
+  const map = new Map();
+  lvls.forEach(lv=>LEVELS[lv].lessons.forEach(l=>l.vocab.forEach(v=>{
+    const src = {lv, lid:l.id, m:v.m};
+    if(map.has(v.h)) map.get(v.h).src.push(src);
+    else map.set(v.h, {h:v.h, p:v.p, type:v.type, m:v.m, src:[src]});
+  })));
+  return map;
+}
+function topicGroups(){
+  const pool = topicPool(), used = new Set();
+  const groups = VOCAB_TOPICS.map(t=>{
+    const ws = t.w.filter(w=>pool.has(w)).map(w=>{ used.add(w); return pool.get(w); });
+    return {c:t.c, n:t.n, ws};
+  });
+  const rest = [...pool.values()].filter(v=>!used.has(v.h));
+  if(rest.length) groups.push({c:'khac', n:'Khác (chưa xếp chủ đề)', ws:rest});
+  return groups.filter(g=>g.ws.length);
+}
+function srcBadge(s){ return `<span class="tp-src ${s.lv==='hsk2'?'s2':'s3'}">${s.lv==='hsk2'?'HSK 2':'HSK 3'} · B${s.lid}</span>`; }
+function renderTopicVocab(){
+  const groups = topicGroups();
+  const isStar = w=> w.src.some(s=>!!((state.levels[s.lv]||{}).starred||{})[s.lid+'|'+w.h]);
+  return `<div class="tp-chips">${groups.map(g=>`<button type="button" class="tp-chip" data-tp-jump="${g.c}">${TOPIC_ICON[g.c]||'•'} ${g.n} <b>${g.ws.length}</b></button>`).join('')}</div>
+  <div class="sum-tools" data-sum="t">
+    <input class="sum-search" type="search" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa…">
+    <select class="sum-filter"><option value="all">Tất cả chủ đề</option>${groups.map(g=>`<option value="${g.c}">${g.n}</option>`).join('')}</select>
+    <label class="sum-star"><input type="checkbox" class="sum-staronly"> Chỉ từ gắn sao</label>
+  </div>
+  <div class="sum-list" id="sumList">${groups.map(g=>`
+    <section class="sum-sec" data-lid="${g.c}" id="tp-${g.c}">
+      <header class="sum-sec-h"><span class="tp-ic">${TOPIC_ICON[g.c]||'•'}</span><span class="tp-name">${g.n}</span><span class="sum-sec-sub">${g.ws.length} từ</span></header>
+      <div class="sum-table tp-table">
+        <div class="sum-tr sum-th"><span>Chữ Hán</span><span>Pinyin</span><span>Nghĩa</span><span>Bài</span><span></span></div>
+        ${g.ws.map(w=>{ const st = isStar(w); const ms = [...new Set(w.src.map(s=>s.m))];
+          return `<div class="sum-tr" data-q="${(w.h+' '+w.p+' '+ms.join(' ')).toLowerCase().replace(/"/g,'')}" data-st="${st?1:0}">
+          <span class="hanzi sum-h">${w.h}</span><span class="sum-p">${w.p}</span><span class="sum-m">${ms.join('; ')}</span>
+          <span class="tp-srcs">${w.src.map(srcBadge).join('')}</span>
+          <span class="sum-act">${st?'<span class="sum-st">★</span>':''}${spkBtn(w.h,'small')}</span></div>`;}).join('')}
+      </div>
+    </section>`).join('')}
+    <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`;
+}
 /* -------- Tổng hợp từ vựng & ngữ pháp (bản giao diện) -------- */
 function sumHead(icon, title, sub, chips){
   return `<button class="back-link" data-go="dashboard">← Về tổng quan</button>
@@ -1872,9 +1933,12 @@ function renderVocabSummary(){
   const ls = curLessons().filter(l=>l.vocab.length);
   const total = ls.reduce((n,l)=>n+l.vocab.length,0);
   const stars = ls.reduce((n,l)=>n+l.vocab.filter(v=>isStarred(l.id,v.h)).length,0);
-  return sumHead('词','Tổng hợp từ vựng',`Toàn bộ từ vựng ${LEVELS[state.currentLevel].name} theo từng bài.`,
+  const mode = state.vocabSumMode==='topic' ? 'topic' : 'lesson';
+  const topicNote = state.currentLevel==='hsk3v3' ? 'Theo chủ đề gồm cả từ vựng HSK 2 và HSK 3.' : 'Theo chủ đề gồm từ vựng HSK 2.';
+  return sumHead('词','Tổng hợp từ vựng',`Toàn bộ từ vựng ${LEVELS[state.currentLevel].name} theo bài hoặc theo chủ đề. ${topicNote}`,
       [[total,'từ vựng'],[ls.length,'bài học'],[stars,'từ gắn sao']])
-  + sumToolbar('v', ls)
+  + `<div class="tabs sum-tabs"><button class="tab-btn ${mode==='lesson'?'active':''}" data-vsum-mode="lesson">Theo bài</button><button class="tab-btn ${mode==='topic'?'active':''}" data-vsum-mode="topic">Theo chủ đề</button></div>`
+  + (mode==='topic' ? renderTopicVocab() : sumToolbar('v', ls)
   + `<div class="sum-list" id="sumList">${ls.map(l=>`
     <section class="sum-sec" data-lid="${l.id}">
       <header class="sum-sec-h"><span class="sum-badge">Bài ${l.id}</span><span class="hanzi">${l.cn}</span><span class="sum-sec-sub">${l.title} · ${l.vocab.length} từ</span></header>
@@ -1885,7 +1949,7 @@ function renderVocabSummary(){
           <span class="sum-act">${isStarred(l.id,v.h)?'<span class="sum-st">★</span>':''}${spkBtn(v.h,'small')}</span></div>`).join('')}
       </div>
     </section>`).join('')}
-    <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`;
+    <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`);
 }
 function renderGrammarSummary(){
   const ls = curLessons().filter(l=>l.grammar && l.grammar.length);
@@ -3616,6 +3680,12 @@ function attachHandlers(){
       go(page, id);
     });
   });
+  document.querySelectorAll('[data-vsum-mode]').forEach(b=>b.addEventListener('click', ()=>{ state.vocabSumMode = b.dataset.vsumMode; saveState(); render(); }));
+  document.querySelectorAll('[data-tp-jump]').forEach(b=>b.addEventListener('click', ()=>{
+    const sel = document.querySelector('[data-sum="t"] .sum-filter'); if(sel){ sel.value = b.dataset.tpJump; sel.dispatchEvent(new Event('change')); }
+    document.querySelectorAll('.tp-chip').forEach(c=>c.classList.toggle('on', c===b));
+    const sec = document.getElementById('tp-'+b.dataset.tpJump); if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
+  }));
   document.querySelectorAll('[data-sum]').forEach(tb=>{
     const q = tb.querySelector('.sum-search'), f = tb.querySelector('.sum-filter'), so = tb.querySelector('.sum-staronly');
     const apply = ()=>{
