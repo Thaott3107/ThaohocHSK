@@ -356,6 +356,40 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 @media(max-width:600px){.rd-side{align-items:flex-start;width:100%;}.rd-tgs{justify-content:flex-start;}}
 .rd-body.passage .rd-cn{text-indent:0;}
 /* bài dịch */
+
+/* nghe chép */
+.dc-btn{font:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:999px;border:0;background:var(--cta);color:var(--on-cta);cursor:pointer;}
+.dc-btn.on{background:var(--surface-strong);color:#fff;}
+.dc-panel{margin-top:6px;}
+.dc-title{font-weight:800;color:var(--cta-deep);letter-spacing:.03em;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px;}
+.dc-note{background:var(--bg);border-left:4px solid var(--gold);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink-soft);margin-bottom:10px;}
+.dc-speed{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:12px;}
+.dc-sp{font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink-soft);cursor:pointer;}
+.dc-sp.on{background:var(--jade);border-color:var(--jade);color:#fff;}
+.dc-item{background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 25%,transparent);border-radius:16px;padding:12px 14px;margin-bottom:12px;}
+.dc-item.is-ok{background:var(--jade-soft);border-color:color-mix(in srgb,var(--jade) 35%,transparent);}
+.dc-item.is-no{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 30%,transparent);}
+.dc-head{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.dc-no{font-weight:800;font-size:14px;}
+.dc-sp-name{font-size:14px;color:var(--ink-soft);}
+.dc-play{margin-left:auto;font:inherit;font-size:13.5px;font-weight:800;padding:6px 14px;border-radius:10px;border:0;background:var(--paper);color:var(--cta-deep);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.dc-input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-family:'Noto Sans SC',sans-serif;font-size:18px;background:var(--paper);color:var(--ink);resize:vertical;}
+.dc-input:focus{outline:none;border-color:var(--jade);}
+.dc-res{margin-top:8px;font-size:14px;}
+.dc-verdict{font-weight:800;margin-bottom:4px;}
+.dc-item.is-ok .dc-verdict{color:var(--jade);}
+.dc-item.is-no .dc-verdict{color:var(--danger-deep);}
+.dc-row{display:flex;gap:10px;align-items:baseline;margin-top:2px;}
+.dc-lbl{flex:0 0 58px;font-size:12px;font-weight:700;color:var(--muted);}
+.dc-txt{font-family:'Noto Sans SC',sans-serif;font-size:17px;}
+.dc-py{color:var(--jade);font-weight:600;}
+.dc-vn{color:var(--ink-soft);font-style:italic;}
+.dc-extra{background:transparent;color:var(--danger-deep);text-decoration:line-through;}
+.dc-big{width:100%;padding:13px !important;font-size:15px !important;margin-top:4px;}
+.dc-score{font-size:15px;margin:4px 0 6px;}
+.dc-hint{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;}
+.dc-hist{margin-top:14px;display:flex;flex-direction:column;gap:6px;}
+.dc-hist-t{font-weight:800;font-size:14px;color:var(--jade);}
 .tr-list{display:flex;flex-direction:column;gap:16px;max-width:860px;}
 .tr-card{background:var(--paper);border:1px solid var(--line);border-radius:18px 8px 18px 8px;padding:18px 20px;}
 .tr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:4px;border-bottom:1px dashed var(--line);}
@@ -3011,7 +3045,7 @@ function populateVoiceSelects(){
    - bộ đọc bị "treo" ở trạng thái tạm dừng → resume();
    - giọng online lỗi mạng hoặc không bắt đầu đọc → tự thử lại 1 lần với giọng khác trên máy. */
 let ttsCurrent = null, ttsSeq = 0, ttsWatch = null;
-function speak(text, retry){
+function speak(text, retry, rate){
   if(!ttsSupported || !text) return;
   const synth = window.speechSynthesis;
   if(!ttsVoices.length) loadTtsVoices();
@@ -3022,7 +3056,7 @@ function speak(text, retry){
   setTimeout(()=>{
     if(seq!==ttsSeq) return;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN'; u.rate = 0.77; u.volume = 1;
+    u.lang = 'zh-CN'; u.rate = rate || 0.77; u.volume = 1;
     let voice = ttsVoices.find(v=>v.voiceURI===selectedVoiceURI);
     if(retry) voice = ttsVoices.find(v=>v.localService && v.voiceURI!==selectedVoiceURI) || null;
     if(voice) u.voice = voice;
@@ -3032,14 +3066,14 @@ function speak(text, retry){
     u.onerror = (ev)=>{
       if(seq!==ttsSeq || retry) return;
       if(ev && (ev.error==='interrupted' || ev.error==='canceled')) return;
-      speak(text, true);
+      speak(text, true, rate);
     };
     ttsCurrent = u;
     try{ synth.resume(); }catch(e){}
     synth.speak(u);
     ttsWatch = setTimeout(()=>{
       if(seq!==ttsSeq || started || retry || synth.speaking) return;
-      synth.cancel(); speak(text, true);
+      synth.cancel(); speak(text, true, rate);
     }, 1800);
   }, busy ? 150 : 30);
 }
@@ -3604,6 +3638,66 @@ function readingCardOpts(lid, ti){
   const o = m[readingCardKey(lid,ti)] || {};
   return { py: o.py!==undefined ? o.py : state.readingPy!==false, vn: o.vn!==undefined ? o.vn : state.readingVn!==false };
 }
+/* -------- Nghe chép chính tả (听写) theo từng bài khóa -------- */
+const dictOpen = new Set();
+function dictState(key){
+  const L = curLevelState();
+  if(!L.dictation) L.dictation = {};
+  if(!L.dictation[key]) L.dictation[key] = {texts:{}, checked:false, history:[]};
+  return L.dictation[key];
+}
+/* So khớp từng chữ (bỏ dấu câu): trả về câu đáp án và câu của bạn đã tô màu */
+function dictDiff(ans, mine){
+  const A=[...trNorm(ans)], B=[...trNorm(mine)];
+  const n=A.length, m=B.length, dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) dp[i][j] = A[i]===B[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  const okA=new Array(n).fill(false), okB=new Array(m).fill(false);
+  let i=0,j=0;
+  while(i<n && j<m){
+    if(A[i]===B[j]){ okA[i]=okB[j]=true; i++; j++; }
+    else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++;
+  }
+  let k=0, ansHtml='';
+  for(const ch of [...ans]){
+    if(trNorm(ch)===''){ ansHtml+=ch; continue; }
+    ansHtml += okA[k] ? ch : `<mark class="tr-miss">${ch}</mark>`; k++;
+  }
+  const mineHtml = B.map((ch,x)=> okB[x] ? ch : `<mark class="dc-extra">${ch}</mark>`).join('');
+  return {ansHtml, mineHtml, exact: n===m && dp[0][0]===n && n>0, ratio: n? dp[0][0]/Math.max(n,m) : 0};
+}
+function renderDictation(l, t, ti){
+  const key = readingCardKey(l.id, ti), ds = dictState(key);
+  const res = t.lines.map((ln,i)=> ds.checked ? dictDiff(ln.cn, ds.texts[i]||'') : null);
+  const right = res.filter(r=>r && r.exact).length;
+  const hist = (ds.history||[]).slice(-5).reverse();
+  return `<div class="dc-panel" data-dc-key="${key}" data-dc-ti="${ti}">
+    <div class="dc-title">✍️ NGHE CHÉP · <span class="hanzi">听写</span></div>
+    <div class="dc-note">Bấm “Nghe câu” rồi gõ chữ Hán bạn nghe được vào ô tương ứng (không cần gõ dấu câu). Xong bấm “Kiểm tra”.</div>
+    <div class="dc-speed">Tốc độ đọc:
+      ${[['0.6','Chậm'],['0.77','Vừa'],['0.95','Nhanh']].map(([v,lb])=>`<button type="button" class="dc-sp ${String(state.dictRate||'0.77')===v?'on':''}" data-dc-rate="${v}">${lb}</button>`).join('')}
+    </div>
+    ${t.lines.map((ln,i)=>{
+      const r = res[i];
+      const cls = !r ? '' : r.exact ? 'is-ok' : 'is-no';
+      return `<div class="dc-item ${cls}" data-dc-i="${i}">
+        <div class="dc-head"><span class="dc-no">Câu ${i+1}</span>${ln.sp? `<span class="dc-sp-name hanzi">· ${ln.sp}</span>`:''}
+          <button type="button" class="dc-play" data-dc-play="${i}">🔊 Nghe câu</button></div>
+        <textarea class="dc-input hanzi" rows="2" placeholder="Gõ chữ Hán bạn nghe được" ${ds.checked?'readonly':''}>${(ds.texts[i]||'').replace(/</g,'&lt;')}</textarea>
+        ${r? `<div class="dc-res">
+            <div class="dc-verdict">${r.exact? '✓ Chính xác' : (ds.texts[i]||'').trim()? `✗ Chưa đúng · khớp ${Math.round(r.ratio*100)}%` : '✗ Chưa làm'}</div>
+            ${!r.exact && (ds.texts[i]||'').trim()? `<div class="dc-row"><span class="dc-lbl">Bạn gõ</span><span class="hanzi dc-txt">${r.mineHtml}</span></div>`:''}
+            <div class="dc-row"><span class="dc-lbl">Đáp án</span><span class="hanzi dc-txt">${r.ansHtml}</span></div>
+            <div class="dc-row"><span class="dc-lbl"></span><span class="dc-py">${ln.py}</span></div>
+            ${ln.vn? `<div class="dc-row"><span class="dc-lbl"></span><span class="dc-vn">${ln.vn}</span></div>`:''}
+          </div>`:''}
+      </div>`;}).join('')}
+    ${ds.checked? `<div class="dc-score">Kết quả: <b>${right}/${t.lines.length}</b> câu chính xác</div>
+      <div class="dc-hint">Chữ <mark class="tr-miss">tô đỏ</mark> trong đáp án là chữ bạn gõ thiếu hoặc sai; chữ <mark class="dc-extra">gạch</mark> trong câu của bạn là chữ thừa hoặc sai.</div>
+      <button type="button" class="btn btn-primary dc-big" data-dc-reset>Làm lại</button>`
+      : `<button type="button" class="btn btn-primary dc-big" data-dc-check>Kiểm tra</button>`}
+    ${hist.length? `<div class="dc-hist"><div class="dc-hist-t">Lịch sử nghe chép bài khóa này</div>${hist.map(h=>`<div class="tr-hrow"><span>${h.date}</span><b>${h.correct}/${h.total} câu đúng</b></div>`).join('')}</div>`:''}
+  </div>`;
+}
 function renderReading(l){
   const lessonAudio = readingAudioSrc(l.id);
   const anyAudio = lessonAudio || l.reading.some((t,ti)=>readingAudioSrc(l.id,ti));
@@ -3628,13 +3722,14 @@ function renderReading(l){
         <div><div class="rd-no hanzi">${t.t} · Bài khóa ${ti+1}</div><div class="rd-scene hanzi">${t.scene}</div>${t.sceneVn? `<div class="rd-scene-vn">${t.sceneVn}</div>`:''}</div>
         <div class="rd-side">
           <div class="rd-tgs">
+            ${t.lines.length? `<button type="button" class="dc-btn ${dictOpen.has(readingCardKey(l.id,ti))?'on':''}" data-dc-toggle="${readingCardKey(l.id,ti)}">${dictOpen.has(readingCardKey(l.id,ti))?'📖 Xem bài khóa':'✍️ Nghe chép'}</button>`:''}
             <button type="button" class="rd-tg" data-rd-tg="py" aria-pressed="${o.py}">Pinyin</button>
             <button type="button" class="rd-tg" data-rd-tg="vn" aria-pressed="${o.vn}">Dịch nghĩa</button>
           </div>
           <div class="rd-play">${src? `<audio controls preload="none" src="${src}"></audio>` : (lessonAudio? '' : `<button class="btn btn-ghost rd-tts" data-read-all="${ti}">▶ Nghe cả bài khóa</button>`)}</div>
         </div>
       </header>
-      <div class="rd-body ${t.kind}">${t.lines.map(lineHtml).join('')}</div>
+      ${dictOpen.has(readingCardKey(l.id,ti)) ? renderDictation(l, t, ti) : `<div class="rd-body ${t.kind}">${t.lines.map(lineHtml).join('')}</div>`}
     </section>`;}).join('')}
   </div>`;
 }
@@ -7437,6 +7532,30 @@ function attachHandlers(){
       b.closest('[data-tr-i]').querySelectorAll('.tr-src .tr-py').forEach(x=>x.classList.toggle('is-hidden', !on));
       saveState();
     }));
+  });
+  document.querySelectorAll('[data-dc-toggle]').forEach(b=>b.addEventListener('click', ()=>{
+    const k = b.dataset.dcToggle; dictOpen.has(k) ? dictOpen.delete(k) : dictOpen.add(k); keepScroll();
+  }));
+  document.querySelectorAll('[data-dc-key]').forEach(panel=>{
+    const key = panel.dataset.dcKey, ti = +panel.dataset.dcTi, ds = dictState(key);
+    const l = curLessons().find(x=>x.id===state.currentLesson); const t = l && l.reading && l.reading[ti];
+    if(!t) return;
+    let tmr;
+    panel.querySelectorAll('.dc-input').forEach(ta=>ta.addEventListener('input', ()=>{
+      const i = +ta.closest('[data-dc-i]').dataset.dcI; ds.texts[i] = ta.value; clearTimeout(tmr); tmr = setTimeout(saveState, 400);
+    }));
+    panel.querySelectorAll('[data-dc-play]').forEach(b=>b.addEventListener('click', ()=>{ speak(t.lines[+b.dataset.dcPlay].cn, false, +(state.dictRate||0.77)); }));
+    panel.querySelectorAll('[data-dc-rate]').forEach(b=>b.addEventListener('click', ()=>{ state.dictRate = b.dataset.dcRate; saveState(); keepScroll(); }));
+    const ck = panel.querySelector('[data-dc-check]');
+    if(ck) ck.addEventListener('click', ()=>{
+      ds.checked = true;
+      const correct = t.lines.filter((ln,i)=>dictDiff(ln.cn, ds.texts[i]||'').exact).length;
+      const d = new Date();
+      ds.history.push({date: d.toLocaleDateString('vi-VN')+' '+d.toTimeString().slice(0,5), correct, total: t.lines.length});
+      saveState(); keepScroll();
+    });
+    const rs = panel.querySelector('[data-dc-reset]');
+    if(rs) rs.addEventListener('click', ()=>{ ds.texts = {}; ds.checked = false; saveState(); keepScroll(); });
   });
   document.querySelectorAll('[data-rd-tg]').forEach(btn=>btn.addEventListener('click', ()=>{
     const card = btn.closest('[data-rd-card]'); if(!card) return;
