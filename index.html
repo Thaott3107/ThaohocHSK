@@ -402,6 +402,28 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 .vk-title-n{font-weight:800;font-size:20px;}
 .vk-title-c{font-size:13.5px;color:var(--muted);}
 @media(max-width:520px){.vk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.vk-card{min-height:140px;padding:12px;}}
+.vr-list{display:flex;flex-direction:column;gap:12px;}
+.vr{display:grid;grid-template-columns:28px 120px 1fr 44px;gap:14px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px 14px;}
+.vr-n{font-size:13px;font-weight:800;color:var(--muted);text-align:right;padding-top:14px;}
+.vr-h{font-family:'Noto Sans SC',sans-serif;font-size:46px;font-weight:500;line-height:1.1;color:var(--ink);text-align:center;word-break:keep-all;}
+.vr-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.vr-p{font-size:21px;font-weight:800;color:var(--cta-deep);}
+.vr-hv{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;}
+.vr-type{font-size:12.5px;font-weight:700;background:var(--bg);color:var(--ink-soft);border-radius:999px;padding:4px 10px;}
+.vr-srcs{display:flex;gap:4px;flex-wrap:wrap;}
+.vr-m{font-size:16px;color:var(--ink);margin-top:4px;}
+.vr-ex{margin-top:12px;background:var(--gold-soft);border-radius:14px;padding:12px 16px;}
+.vr-ex-cn{font-family:'Noto Sans SC',sans-serif;font-size:19px;line-height:1.6;color:var(--ink);}
+.vr-ex-cn .spk-btn{display:inline-flex;vertical-align:-4px;margin-left:4px;}
+.vr-hl{color:var(--cta-deep);background:color-mix(in srgb,var(--cta) 14%,transparent);border-radius:4px;padding:0 2px;}
+.vr-ex-py{font-size:14px;color:var(--ink-soft);margin-top:2px;}
+.vr-ex-vn{font-size:14px;color:var(--ink-soft);}
+.vr-side{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.vr-star{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.vr-star svg{width:20px;height:20px;}
+.vr-star.on{color:var(--gold);border-color:var(--gold);background:var(--gold-soft);}
+.vr-star.on svg{fill:currentColor;}
+@media(max-width:700px){.vr{grid-template-columns:1fr auto;grid-template-areas:'h side' 'body body';gap:6px 10px;padding:14px 14px;}.vr-n{display:none;}.vr-h{grid-area:h;font-size:36px;text-align:left;}.vr-side{grid-area:side;flex-direction:row;}.vr-body{grid-area:body;}.vr-p{font-size:17px;}.vr-ex-cn{font-size:16px;}.vr-ex{padding:10px 12px;}}
 /* tổng hợp từ vựng / ngữ pháp */
 .sum-list [hidden]{display:none !important;}
 .sidebar .nav-item{text-align:left;}
@@ -1901,7 +1923,7 @@ function topicPool(){
   lvls.forEach(lv=>LEVELS[lv].lessons.forEach(l=>l.vocab.forEach(v=>{
     const src = {lv, lid:l.id, m:v.m};
     if(map.has(v.h)) map.get(v.h).src.push(src);
-    else map.set(v.h, {h:v.h, p:v.p, type:v.type, m:v.m, src:[src]});
+    else map.set(v.h, {h:v.h, p:v.p, type:v.type, m:v.m, e:v.e, ep:v.ep, et:v.et, src:[src]});
   })));
   return map;
 }
@@ -1923,6 +1945,25 @@ function wordTile(w, badges, star){
     <div class="wt-p">${w.p}</div>
     <div class="wt-m">${w.m}</div>
     <div class="wt-foot"><span class="wt-badges">${badges}</span>${spkBtn(w.h,'small')}</div>
+  </div>`;
+}
+const HAN_VIET = {"就":"tựu","给":"cấp","让":"nhượng","接":"tiếp","次":"thứ","旅游":"lữ du","帮忙":"bang mang","不好意思":"bất hảo ý tư","已经":"dĩ kinh","那":"na","介绍":"giới thiệu","有时":"hữu thời","懂":"đổng","意思":"ý tư","北京烤鸭":"bắc kinh khảo áp","公交车":"công giao xa","但":"đãn","车站":"xa trạm","远":"viễn","打车":"đả xa","还是":"hoàn thị","啊":"a","万":"vạn","名":"danh","网上":"võng thượng","外国":"ngoại quốc","间":"gian","教室":"giáo thất","票":"phiếu","别":"biệt","北京大学":"bắc kinh đại học","回来":"hồi lai","这么":"giá ma","完":"hoàn","一起":"nhất khởi","出去":"xuất khứ","洗":"tẩy","自己":"tự kỷ","拿":"nã","手":"thủ","为什么":"vị thập ma","不错":"bất thác","送":"tống","回去":"hồi khứ","每":"mỗi","累":"lụy","过":"quá","商场":"thương trường","进去":"tiến khứ","条":"điều","裤子":"khố tử","白色":"bạch sắc","因为":"nhân vị","试":"thí","红色":"hồng sắc","所以":"sở dĩ","书包":"thư bao","过去":"quá khứ","绿色":"lục sắc","黑色":"hắc sắc","更":"canh","颜色":"nhan sắc","快":"khoái","下来":"hạ lai","上来":"thượng lai","上去":"thượng khứ","下面":"hạ diện","面":"diện","等":"đẳng","一会儿":"nhất hội nhi","下去":"hạ khứ","进来":"tiến lai","爷爷":"gia gia","奶奶":"nãi nãi","礼物":"lễ vật","准备":"chuẩn bị","奶茶":"nãi trà","跟":"cân","走":"tẩu","酒店":"tửu điếm","生日":"sinh nhật","忘":"vong","画":"họa","画笔":"họa bút","蛋糕":"đản cao","快乐":"khoái lạc","打开":"đả khai","长":"trường","鱼":"ngư","肉":"nhục","地":"địa","床":"sàng","舒服":"thư phục","从":"tòng","往":"vãng","跑":"bào","打":"đả","篮球":"lam cầu","运动":"vận động","踢":"thích","足球":"túc cầu","球":"cầu","得":"đắc","跑步":"bào bộ","游泳":"du vịnh","游":"du","爱好":"ái hiếu","开始":"khai thủy","手表":"thủ biểu","左边":"tả biên","左":"tả","比":"tỷ","右边":"hữu biên","右":"hữu","记得":"ký đắc","爱情片":"ái tình phiến","有意思":"hữu ý tư","点":"điểm","虽然":"tuy nhiên","但是":"đãn thị","花":"hoa","妻子":"thê tử","丈夫":"trượng phu","饭馆":"phạn quán","坏":"hoại","旁边":"bàng biên","男孩儿":"nam hài nhi","这样":"giá dạng","个子":"cá tử","那么":"na ma","高":"cao","门口":"môn khẩu","咖啡":"ca phê","离":"ly","近":"cận","走路":"tẩu lộ","周":"chu","开学":"khai học","门":"môn","后面":"hậu diện","笔":"bút","帮":"bang","考试":"khảo thí","词":"từ","本子":"bản tử","错":"thác","题":"đề","考":"khảo","笑":"tiếu","头":"đầu","疼":"đông","经常":"kinh thường","动":"động","着":"trước","路上":"lộ thượng","慢":"mạn","进":"tiến","药":"dược","身体":"thân thể","时":"thời","最":"tối","药店":"dược điếm","事情":"sự tình","晴":"tình","正":"chính","外面":"ngoại diện","阴":"âm","从小":"tòng tiểu","地铁":"địa thiết","楼":"lâu","站":"trạm","小时候":"tiểu thời hậu","好":"hảo","新年":"tân niên","教":"giáo","希望":"hy vọng","上面":"thượng diện","洗手间":"tẩy thủ gian","里面":"lý diện","可能":"khả năng","上网":"thượng võng","那样":"na dạng","告诉":"cáo tố","班":"ban","包":"bao","过年":"quá niên","没意思":"một ý tư","位":"vị","前面":"tiền diện","房子":"phòng tử","小孩儿":"tiểu hài nhi","女孩儿":"nữ hài nhi","姓":"tính","眼睛":"nhãn tình","跳舞":"khiêu vũ","姓名":"tính danh","出国":"xuất quốc","门票":"môn phiếu","高中":"cao trung","出门":"xuất môn","路":"lộ","颐和园":"di hòa viên","机场":"cơ trường","机票":"cơ phiếu","飞":"phi","好像":"hảo tượng","鸟":"điểu","以为":"dĩ vi","像":"tượng","长|zhǎng":"trưởng","身高":"thân cao","米":"mễ","瘦":"sấu","行李":"hành lý","丢":"đâu","箱子":"tương tử","号码":"hiệu mã","重要":"trọng yếu","着急":"trước cấp","护照":"hộ chiếu","服务台":"phục vụ đài","应该":"ưng cai","中间":"trung gian","短":"đoản","头发":"đầu phát","年轻":"niên khinh","发现":"phát hiện","不见":"bất kiến","带":"đới","帮助":"bang trợ","照片":"chiếu phiến","菜单":"thái đơn","又":"hựu","饿":"ngạ","渴":"khát","客气":"khách khí","饮料":"ẩm liệu","好久":"hảo cửu","服务":"phục vụ","员":"viên","双":"song","筷子":"khoái tử","勺子":"chước tử","碗":"oản","马上":"mã thượng","热情":"nhiệt tình","尝":"thường","记":"ký","用":"dụng","鸡":"kê","张":"trương","不用":"bất dụng","选":"tuyển","外卖":"ngoại mại","方便":"phương tiện","只":"chỉ","方便面":"phương tiện diện","简单":"giản đơn","初中":"sơ trung","咱们":"cha môn","换":"hoán","小区":"tiểu khu","环境":"hoàn cảnh","挺":"đĩnh","空调":"không điều","洗衣机":"tẩy y cơ","层":"tằng","花园":"hoa viên","灯":"đăng","关":"quan","冰箱":"băng tương","卫生间":"vệ sinh gian","打扫":"đả tảo","搬家":"ban gia","办":"biện","信用卡":"tín dụng tạp","还":"hoàn","听说":"thính thuyết","银行":"ngân hàng","才":"tài","纸":"chỉ","搬":"ban","需要":"nhu yếu","假期":"giả kỳ","海":"hải","草原":"thảo nguyên","主意":"chủ ý","骑":"kỵ","马":"mã","羊":"dương","月亮":"nguyệt lượng","一定":"nhất định","刻":"khắc","起飞":"khởi phi","宾馆":"tân quán","特别":"đặc biệt","别的":"biệt đích","一样":"nhất dạng","牛":"ngưu","相机":"tương cơ","欢迎":"hoan nghênh","司机":"ty cơ","晚点":"vãn điểm","久":"cửu","除了":"trừ liễu","以外":"dĩ ngoại","先":"tiên","一直":"nhất trực","干净":"can tịnh","满意":"mãn ý","总是":"tổng thị","终于":"chung vu","爬":"ba","山":"sơn","锻炼":"đoán luyện","照":"chiếu","鞋":"hài","大衣":"đại y","拍照":"phách chiếu","感兴趣":"cảm hứng thú","照相":"chiếu tương","难看":"nan khán","比较":"tỷ giảo","水平":"thủy bình","太阳":"thái dương","树":"thụ","干":"cán","电":"điện","收到":"thu đáo","封":"phong","邮件":"bưu kiện","难过":"nan quá","哈哈":"cáp cáp","音乐":"âm nhạc","兴趣":"hứng thú","会":"hội","结束":"kết thúc","该":"cai","打算":"đả toán","高铁":"cao thiết","行":"hành","路口":"lộ khẩu","小心":"tiểu tâm","迟到":"trì đáo","红绿灯":"hồng lục đăng","后来":"hậu lai","急":"cấp","如果":"như quả","以前":"dĩ tiền","耳机":"nhĩ cơ","充电宝":"sung điện bảo","常用":"thường dụng","越":"việt","分开":"phân khai","检查":"kiểm tra","刷":"loát","检票":"kiểm phiếu","电梯":"điện thê","放假":"phóng giả","沙发":"sa phát","安静":"an tĩnh","选择":"tuyển trạch","必须":"tất tu","北京南站":"bắc kinh nam trạm","辆":"lượng","自行车":"tự hành xa","旧":"cựu","矮":"ải","黄色":"hoàng sắc","短裤":"đoản khố","大小":"đại tiểu","合适":"hợp thích","裙子":"quần tử","决定":"quyết định","西瓜":"tây qua","新鲜":"tân tiên","甜":"điềm","公斤":"công cân","冰":"băng","极":"cực","斤":"cân","香蕉":"hương tiêu","一共":"nhất cộng","毛":"mao","结婚":"kết hôn","不但":"bất đãn","而且":"nhi thả","声":"thanh","开机":"khai cơ","最近":"tối cận","常":"thường","体育馆":"thể dục quán","习惯":"tập quán","胖":"bàn","健康":"kiện khang","以后":"dĩ hậu","羽毛球":"vũ mao cầu","耳朵":"nhĩ đóa","感冒":"cảm mạo","发烧":"phát thiêu","低":"đê","关心":"quan tâm","注意":"chú ý","突然":"đột nhiên","住院":"trú viện","担心":"đảm tâm","腿":"thối","病人":"bệnh nhân","差不多":"sai bất đa","开心":"khai tâm","出院":"xuất viện","开":"khai","种":"chủng","方法":"phương pháp","其他":"kỳ tha","心里":"tâm lý","校园":"hiệu viên","卡":"tạp","球场":"cầu trường","为了":"vị liễu","运动会":"vận động hội","男生":"nam sinh","练":"luyện","参加":"tham gia","网球":"võng cầu","比赛":"tỷ tái","练习":"luyện tập","好多":"hảo đa","几乎":"cơ hồ","只是":"chỉ thị","啤酒":"bi tửu","回":"hồi","紧张":"khẩn trương","主要":"chủ yếu","受到":"thụ đáo","影响":"ảnh hưởng","得分":"đắc phân","体育":"thể dục","世界":"thế giới","运动员":"vận động viên","得到":"đắc đáo","成绩":"thành tích","奥运会":"áo vận hội","刘长春":"lưu trường xuân","数学":"số học","认真":"nhận chân","笔记":"bút ký","清楚":"thanh sở","黑板":"hắc bản","把":"bả","作业":"tác nghiệp","遍":"biến","提高":"đề cao","历史":"lịch sử","难":"nan","要求":"yếu cầu","差":"sai","复习":"phục tập","外语":"ngoại ngữ","当然":"đương nhiên","遇到":"ngộ đáo","办公室":"biện công thất","页":"hiệt","对话":"đối thoại","明白":"minh bạch","讲":"giảng","句":"cú","句子":"cú tử","年级":"niên cấp","后年":"hậu niên","一般":"nhất ban","努力":"nỗ lực","会议":"hội nghị","经理":"kinh lý","开会":"khai hội","后天":"hậu thiên","地点":"địa điểm","室":"thất","发":"phát","笔记本":"bút ký bản","或者":"hoặc giả","声音":"thanh âm","看来":"khán lai","办法":"biện pháp","解决":"giải quyết","只能":"chỉ năng","别人":"biệt nhân","请假":"thỉnh giả","同事":"đồng sự","休假":"hưu giả","怕":"phạ","邮箱":"bưu tương","老张":"lão trương","愿意":"nguyện ý","城市":"thành thị","离开":"ly khai","机会":"cơ hội","生活":"sinh hoạt","为":"vị","或":"hoặc","街":"nhai","开花":"khai hoa","公园":"công viên","船":"thuyền","工作日":"công tác nhật","地方":"địa phương","刚才":"cương tài","刮":"quát","风":"phong","新闻":"tân văn","伞":"tản","借":"tá","雨衣":"vũ y","变":"biến","季节":"quý tiết","变化":"biến hóa","冬天":"đông thiên","常常":"thường thường","关注":"quan chú","四季":"tứ quý","春天":"xuân thiên","夏天":"hạ thiên","凉快":"lương khoái","秋天":"thu thiên","叶子":"diệp tử","变成":"biến thành","请客":"thỉnh khách","南方":"nam phương","北方":"bắc phương","做法":"tố pháp","不同":"bất đồng","加":"gia","的话":"đích thoại","做客":"tố khách","邻居":"lân cư","放心":"phóng tâm","酒":"tửu","放":"phóng","客人":"khách nhân","晚会":"vãn hội","画家":"họa gia","盘子":"bàn tử","一边":"nhất biên","聊天儿":"liêu thiên nhi","来自":"lai tự","夫妻":"phu thê","直到":"trực đáo","地图":"địa đồ","感到":"cảm đáo","东方":"đông phương","文化":"văn hóa","英国":"anh quốc","词典":"từ điển","最好":"tối hảo","节":"tiết","图书馆":"đồ thư quán","被":"bị","名人":"danh nhân","故事":"cố sự","然后":"nhiên hậu","报纸":"báo chỉ","忘记":"vong ký","电子书":"điện tử thư","女生":"nữ sinh","表演":"biểu diễn","节目":"tiết mục","怎么办":"chẩm ma biện","校长":"hiệu trưởng","面前":"diện tiền","有些":"hữu ta","相信":"tương tín","班级":"ban cấp","跳":"khiêu","留学生":"lưu học sinh","最后":"tối hậu","一块儿":"nhất khối nhi","网站":"võng trạm","视频":"thị tần","蓝":"lam","段":"đoạn","附近":"phụ cận","马路":"mã lộ","平时":"bình thời","放学":"phóng học","游戏":"du hí","老人":"lão nhân","根据":"căn cứ","了解":"liễu giải","可是":"khả thị","以上":"dĩ thượng","有名":"hữu danh","景点":"cảnh điểm","游客":"du khách","外地":"ngoại địa","聊":"liêu","南京":"nam kinh","河":"hà","关系":"quan hệ","养":"dưỡng","黄河":"hoàng hà","西北":"tây bắc","经过":"kinh quá","草地":"thảo địa","遇见":"ngộ kiến","脏":"tạng","可爱":"khả ái","脚":"cước","照顾":"chiếu cố","认得":"nhận đắc","周末":"chu mạt","动物园":"động vật viên","动物":"động vật","大熊猫":"đại hùng miêu","奇怪":"kỳ quái","其实":"kỳ thực","竹子":"trúc tử","国宝":"quốc bảo","全":"toàn","野生":"dã sinh","关于":"quan vu","饱":"bão","嘴":"chủy","身边":"thân biên","半天":"bán thiên","脸":"kiểm","大人":"đại nhân","喜爱":"hỷ ái","向":"hướng","楼梯":"lâu thê","害怕":"hại phạ","生气":"sinh khí","常见":"thường kiến","聪明":"thông minh","认为":"nhận vi","到处":"đáo xứ","继续":"kế tục","同意":"đồng ý","可":"khả","屋子":"ốc tử","有关":"hữu quan","关机":"quan cơ","前天":"tiền thiên","留学":"lưu học","国家":"quốc gia","比如":"tỷ như","查":"tra","有用":"hữu dụng","容易":"dung dị","回答":"hồi đáp","方向":"phương hướng","只有":"chỉ hữu","真正":"chân chính","难题":"nan đề","怎样":"chẩm dạng","过节":"quá tiết","节日":"tiết nhật","联欢":"liên hoan","大概":"đại khái","春节":"xuân tiết","阿姨":"a di","叔叔":"thúc thúc","收":"thu","总":"tổng","起":"khởi","见面":"kiến diện","矿泉水":"khoáng tuyền thủy","刚刚":"cương cương","出发":"xuất phát","不久":"bất cửu","发生":"phát sinh","刚":"cương","只要":"chỉ yếu","学期":"học kỳ","毕业":"tất nghiệp","出生":"xuất sinh","懂得":"đổng đắc","坚持":"kiên trì","完成":"hoàn thành","目标":"mục tiêu","发展":"phát triển"};
+function hanViet(h,p){ return HAN_VIET[h+'|'+p] || HAN_VIET[h] || ''; }
+const TYPE_FULL = {'dt.':'danh từ','đgt.':'động từ','tt.':'tính từ','phó.':'phó từ','lượng.':'lượng từ','sl.':'số lượng'};
+function typeFull(t){ return String(t||'').split('/').map(x=>TYPE_FULL[x.trim()]||x.trim()).join(', '); }
+function hlWord(sent, w){ if(!sent) return ''; return w && sent.includes(w) ? sent.split(w).join(`<span class="vr-hl">${w}</span>`) : sent; }
+/* Một dòng từ vựng trong trang Tổng hợp: số thứ tự, chữ Hán, pinyin, âm Hán Việt, loại từ, nghĩa, câu ví dụ */
+function wordRow(w, n, extra, star){
+  const st = star ? `<button type="button" class="vr-star ${star.on?'on':''}" data-xstar="${star.lv}|${star.lid}|${encodeURIComponent(w.h)}" title="${star.on?'Bỏ gắn sao':'Gắn sao'}" aria-pressed="${star.on}">${STAR_SVG}</button>` : '';
+  return `<div class="vr" data-q="${(w.h+' '+w.p+' '+w.m+' '+hanViet(w.h,w.p)).toLowerCase().replace(/"/g,'')}" data-st="${star&&star.on?1:0}">
+    <div class="vr-n">${n}</div>
+    <div class="vr-h hanzi">${w.h}</div>
+    <div class="vr-body">
+      <div class="vr-line"><span class="vr-p">${w.p}</span>${hanViet(w.h,w.p)? `<span class="vr-hv">${hanViet(w.h,w.p)}</span>`:''}${w.type? `<span class="vr-type">${typeFull(w.type)}</span>`:''}${extra||''}</div>
+      <div class="vr-m">${w.m}</div>
+      ${w.e? `<div class="vr-ex"><div class="vr-ex-cn hanzi">${hlWord(w.e, w.h)} ${spkBtn(w.e,'small')}</div>${w.ep? `<div class="vr-ex-py">${w.ep}</div>`:''}${w.et? `<div class="vr-ex-vn">${w.et}</div>`:''}</div>`:''}
+    </div>
+    <div class="vr-side">${st}${spkBtn(w.h,'small')}</div>
   </div>`;
 }
 function renderTopicVocab(){
@@ -1949,8 +1990,10 @@ function renderTopicVocab(){
     </div>
     <div class="sum-list" id="sumList">
       <section class="sum-sec" data-lid="${g.c}">
-        <div class="wt-grid">${g.ws.map(w=>{ const ms=[...new Set(w.src.map(s=>s.m))];
-          return wordTile({h:w.h,p:w.p,m:ms.join('; ')}, w.src.map(srcBadge).join(''), isStar(w)); }).join('')}</div>
+        <div class="vr-list">${g.ws.map((w,i)=>{ const ms=[...new Set(w.src.map(s=>s.m))];
+          const s0 = w.src.find(s=>s.lv===state.currentLevel) || w.src[0];
+          const on = w.src.some(s=>!!((state.levels[s.lv]||{}).starred||{})[s.lid+'|'+w.h]);
+          return wordRow({...w, m:ms.join('; ')}, i+1, `<span class="vr-srcs">${w.src.map(srcBadge).join('')}</span>`, {lv:s0.lv, lid:s0.lid, on}); }).join('')}</div>
       </section>
       <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`;
 }
@@ -1984,8 +2027,8 @@ function renderVocabSummary(){
   + `<div class="sum-list" id="sumList">${ls.map(l=>`
     <section class="sum-sec" data-lid="${l.id}">
       <header class="sum-sec-h"><span class="sum-badge">Bài ${l.id}</span><span class="hanzi">${l.cn}</span><span class="sum-sec-sub">${l.title} · ${l.vocab.length} từ</span></header>
-      <div class="wt-grid">
-        ${l.vocab.map(v=>wordTile(v, `<span class="vk-src ${state.currentLevel==='hsk2'?'s2':'s3'}">${v.type||''}</span>`, isStarred(l.id,v.h))).join('')}
+      <div class="vr-list">
+        ${l.vocab.map((v,i)=>wordRow(v, i+1, '', {lv:state.currentLevel, lid:l.id, on:isStarred(l.id,v.h)})).join('')}
       </div>
     </section>`).join('')}
     <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`);
@@ -3723,6 +3766,16 @@ function attachHandlers(){
   document.querySelectorAll('[data-tp-open]').forEach(b=>b.addEventListener('click', ()=>{
     state.vocabTopic = b.dataset.tpOpen || null; saveState(); render();
     const t = document.querySelector('.sum-tabs'); if(t) t.scrollIntoView({block:'start'});
+  }));
+  document.querySelectorAll('[data-xstar]').forEach(b=>b.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const [lv, lid, h] = b.dataset.xstar.split('|'); const L = state.levels[lv]; if(!L) return;
+    if(!L.starred) L.starred = {};
+    const k = lid+'|'+decodeURIComponent(h);
+    if(L.starred[k]) delete L.starred[k]; else L.starred[k] = {at: Date.now()};
+    saveState();
+    const on = !!L.starred[k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    const row = b.closest('.vr'); if(row) row.dataset.st = on? '1':'0';
   }));
   document.querySelectorAll('[data-sum]').forEach(tb=>{
     const q = tb.querySelector('.sum-search'), f = tb.querySelector('.sum-filter'), so = tb.querySelector('.sum-staronly');
