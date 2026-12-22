@@ -2012,7 +2012,6 @@ function renderTopicVocab(){
         <span class="vk-card-ic">${TOPIC_ICON[x.c]||'•'}</span>
         <span class="vk-card-n">${x.n}</span>
         <span class="vk-card-c"><b>${x.ws.length}</b> từ${st? ` · ★ ${st}`:''}</span>
-        <span class="vk-card-s hanzi">${x.ws.slice(0,4).map(w=>w.h).join(' · ')}</span>
       </button>`;}).join('')}</div>`;
   }
   return `<div class="vk-top">
@@ -2057,7 +2056,7 @@ function lessonCards(ls, attr, countFn, previewFn){
       <span class="lc-cn hanzi">${l.cn}</span>
       <span class="lc-vn">${l.title}</span>
       <span class="vk-card-c">${countFn(l)}</span>
-      <span class="vk-card-s ${previewFn.hz?'hanzi':''}">${previewFn(l)}</span>
+      ${previewFn? `<span class="vk-card-s ${previewFn.hz?'hanzi':''}">${previewFn(l)}</span>`:''}
     </button>`).join('')}</div>`;
 }
 function lessonHead(l, attr, count){
@@ -2081,7 +2080,7 @@ function renderLessonVocab(ls){
   const l = state.vocabLesson && ls.find(x=>x.id===state.vocabLesson);
   if(!l){
     const pv = l=>l.vocab.slice(0,5).map(v=>v.h).join(' · '); pv.hz = true;
-    return lessonCards(ls, 'data-vl-open', l=>{ const st = l.vocab.filter(v=>isStarred(l.id,v.h)).length; return `<b>${l.vocab.length}</b> từ${st? ` · ★ ${st}`:''}`; }, pv);
+    return lessonCards(ls, 'data-vl-open', l=>{ const st = l.vocab.filter(v=>isStarred(l.id,v.h)).length; return `<b>${l.vocab.length}</b> từ${st? ` · ★ ${st}`:''}`; }, null);
   }
   return lessonHead(l, 'data-vl-open', `${l.vocab.length} từ vựng`)
   + `<div class="sum-tools" data-sum="v1" data-cur="${l.id}">
