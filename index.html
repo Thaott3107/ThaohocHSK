@@ -303,6 +303,7 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 .vcard:hover{box-shadow:var(--shadow);border-color:var(--jade);}
 .vcard.starred{border-width:2px;}
 .vcard{position:relative;}
+.vcard:not(.flipped):not(.wrong-card){justify-content:center;}
 .vcard.starred{border-color:var(--star);box-shadow:0 0 0 1px var(--star) inset;}
 .vstar{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);background:transparent;border:0;cursor:pointer;z-index:2;transition:transform .12s ease,color .12s ease;}
 .vstar svg{width:24px;height:24px;}
@@ -2399,13 +2400,11 @@ function vcardHtml(v, lid, i){
               </div>
               <div class="vback-ex-py">${v.ep||''}</div><div class="vback-ex-vn">${v.et||''}</div></div>`:''}
           </div>
-          <div class="vflip">Bấm để xem lại chữ Hán</div>
         ` : `
           <div style="text-align:center;padding:14px 0;display:flex;align-items:center;justify-content:center;gap:10px;">
             <div class="vh hanzi" style="font-size:38px;">${v.h}</div>
             ${spkBtn(v.h)}
           </div>
-          <div class="vflip">Bấm để xem ví dụ minh họa</div>
         `}
       </div>`;
 }
@@ -2976,14 +2975,12 @@ function renderReview(){
           <textarea class="wc-note" placeholder="Ghi chú cho từ này..." data-note="${encodeURIComponent(h)}">${d.note||''}</textarea>
           <button class="btn btn-ghost wc-master" data-mastered="${encodeURIComponent(h)}">Đã thuộc ✓</button>
         </div>
-        <div class="vflip">Bấm để xem lại chữ Hán</div>
       ` : `
         <div class="wc-meta"><span class="badge-count">sai ${d.count} lần</span><span class="wc-lesson">Bài ${d.lessonId}</span></div>
         <div style="text-align:center;padding:10px 0;display:flex;align-items:center;justify-content:center;gap:10px;">
           <div class="vh hanzi" style="font-size:38px;">${h}</div>
           ${spkBtn(h)}
         </div>
-        <div class="vflip">Bấm để xem phiên âm &amp; nghĩa</div>
       `}
     </div>`;}).join('')}</div>`;
 }
