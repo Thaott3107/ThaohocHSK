@@ -312,6 +312,15 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 .vstar.on svg{fill:var(--star);}
 .vstar:focus-visible{outline:2px solid var(--star);outline-offset:2px;}
 .vcard.flipped .vback-top{padding-right:40px;}
+/* Thẻ từ vựng 2 mặt: cả 2 mặt luôn có sẵn, lật thẻ chỉ đổi lớp .flipped (không vẽ lại cả trang).
+   Trên điện thoại 2 mặt chồng lên nhau nên chiều cao thẻ không đổi khi lật → trang không bị nhảy. */
+.vcard.vc2{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;justify-content:stretch;align-content:stretch;}
+.vc2>.vface{grid-area:1/1;min-width:0;}
+.vc2>.vfront{align-self:center;}
+.vc2>.vback{align-self:start;}
+.vc2 .vback-top{padding-right:40px;}
+.vc2:not(.flipped)>.vback,.vc2.flipped>.vfront{visibility:hidden;}
+@media(min-width:821px){.vc2:not(.flipped)>.vback,.vc2.flipped>.vfront{display:none;}}
 .star-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--paper);border:2.25px solid var(--line-strong);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:var(--ink-soft);}
 .star-bar b{color:var(--ink);}
 .star-bar .sb-ico{color:var(--star);display:inline-flex;vertical-align:-5px;margin-right:4px;}
@@ -2415,8 +2424,8 @@ function renderLesson(id){
     const lessonStars = l.vocab.filter(v=>isStarred(l.id,v.h)).length;
     const totalStars = starredVocab().length;
     const vAud = VOCAB_AUDIO[state.currentLevel+'-'+l.id];
-    body = `${vAud? `<div class="va-strip"><div class="va-title">Nghe từ mới theo sách</div><div class="va-list">${vAud.map((src,k)=>`<div class="va-item"><span class="hanzi">课文${k+1}</span><audio controls preload="none" src="${src}"></audio></div>`).join('')}</div></div>`:''}<div class="star-bar"><span><span class="sb-ico">${STAR_SVG}</span>Bấm ngôi sao ở góc thẻ để đánh dấu từ cần học kỹ · Bài này: <b>${lessonStars}</b> · Tất cả các bài: <b>${totalStars}</b></span>
-      ${totalStars? `<button class="btn btn-ghost" data-go="quiz" data-id="starred">Kiểm tra từ gắn sao →</button>`:''}</div>
+    body = `${vAud? `<div class="va-strip"><div class="va-title">Nghe từ mới theo sách</div><div class="va-list">${vAud.map((src,k)=>`<div class="va-item"><span class="hanzi">课文${k+1}</span><audio controls preload="none" src="${src}"></audio></div>`).join('')}</div></div>`:''}<div class="star-bar" id="vocabStarBar"><span><span class="sb-ico">${STAR_SVG}</span>Bấm ngôi sao ở góc thẻ để đánh dấu từ cần học kỹ · Bài này: <b class="sb-n-lesson">${lessonStars}</b> · Tất cả các bài: <b class="sb-n-total">${totalStars}</b></span>
+      <button class="btn btn-ghost" data-go="quiz" data-id="starred" ${totalStars?'':'hidden'}>Kiểm tra từ gắn sao →</button></div>
     <div class="vocab-grid">${l.vocab.map((v,i)=>vcardHtml(v,l.id,i)).join('')}</div>`;
   }
 
@@ -2458,31 +2467,28 @@ function toggleStar(key){
 }
 
 function vcardHtml(v, lid, i){
-  const l = {id:lid};
+  const key = state.currentLevel+'_'+lid+'_'+i, on = isStarred(lid,v.h);
   return `
-      <div class="vcard ${flippedCards[state.currentLevel+'_'+l.id+'_'+i]?'flipped':''} ${isStarred(l.id,v.h)?'starred':''}" data-flip="${state.currentLevel}_${l.id}_${i}">
-        <button class="vstar ${isStarred(l.id,v.h)?'on':''}" data-star="${encodeURIComponent(starKey(l.id,v.h))}" title="${isStarred(l.id,v.h)?'Bỏ gắn sao':'Gắn sao: từ cần học kỹ'}" aria-label="${isStarred(l.id,v.h)?'Bỏ gắn sao':'Gắn sao'} ${v.h}" aria-pressed="${isStarred(l.id,v.h)}">${STAR_SVG}</button>
-        ${flippedCards[state.currentLevel+'_'+l.id+'_'+i] ? `
-          <div>
-            <div class="vback-top" style="display:flex;align-items:center;gap:8px;">
-              <div class="vback-word">${v.h}</div>
-              ${spkBtn(v.h,'small',v.p)}
+      <div class="vcard vc2 ${flippedCards[key]?'flipped':''} ${on?'starred':''}" data-flip="${key}">
+        <button class="vstar ${on?'on':''}" data-star="${encodeURIComponent(starKey(lid,v.h))}" title="${on?'Bỏ gắn sao':'Gắn sao: từ cần học kỹ'}" aria-label="${on?'Bỏ gắn sao':'Gắn sao'} ${v.h}" aria-pressed="${on}">${STAR_SVG}</button>
+        <div class="vface vfront" style="text-align:center;padding:14px 0;display:flex;align-items:center;justify-content:center;gap:10px;">
+          <div class="vh hanzi" style="font-size:38px;">${v.h}</div>
+          ${spkBtn(v.h,'',v.p)}
+        </div>
+        <div class="vface vback">
+          <div class="vback-top" style="display:flex;align-items:center;gap:8px;">
+            <div class="vback-word">${v.h}</div>
+            ${spkBtn(v.h,'small',v.p)}
+          </div>
+          <div class="vback-pinyin">${v.p}</div>
+          <div class="vback-meaning">${v.m}</div>
+          ${v.e? `<div class="vback-ex-wrap">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="vback-ex-cn">${v.e}</div>
+              ${spkBtn(v.e,'small')}
             </div>
-            <div class="vback-pinyin">${v.p}</div>
-            <div class="vback-meaning">${v.m}</div>
-            ${v.e? `<div class="vback-ex-wrap">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <div class="vback-ex-cn">${v.e}</div>
-                ${spkBtn(v.e,'small')}
-              </div>
-              <div class="vback-ex-py">${v.ep||''}</div><div class="vback-ex-vn">${v.et||''}</div></div>`:''}
-          </div>
-        ` : `
-          <div style="text-align:center;padding:14px 0;display:flex;align-items:center;justify-content:center;gap:10px;">
-            <div class="vh hanzi" style="font-size:38px;">${v.h}</div>
-            ${spkBtn(v.h,'',v.p)}
-          </div>
-        `}
+            <div class="vback-ex-py">${v.ep||''}</div><div class="vback-ex-vn">${v.et||''}</div></div>`:''}
+        </div>
       </div>`;
 }
 let starFilter = 'all';
@@ -2647,7 +2653,21 @@ function trRecord(lid, key){
   if(h){ h.correct = correct; h.date = date; }
   else st.history.push({part:key, round:P.round, correct, total:n, date});
 }
-function keepScroll(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+/* Vẽ lại trang nhưng giữ nguyên vị trí cuộn: khóa chiều cao vùng nội dung trong lúc thay để trang không bị co lại
+   (một số trình duyệt điện thoại sẽ kéo về đầu trang nếu trang co lại dù chỉ trong chốc lát). */
+function keepScroll(){
+  const y = window.scrollY, main = document.getElementById('main');
+  if(main) main.style.minHeight = main.offsetHeight+'px';
+  render();
+  window.scrollTo(0, y);
+  if(main) requestAnimationFrame(()=>{ main.style.minHeight = ''; });
+}
+/* Đổi một phần nhỏ của trang mà vẫn giữ phần tử vừa bấm đứng yên trên màn hình */
+function keepPos(el, fn){
+  const t0 = el && el.isConnected ? el.getBoundingClientRect().top : null;
+  fn();
+  if(t0!==null && el.isConnected){ const d = el.getBoundingClientRect().top - t0; if(Math.abs(d)>=1) window.scrollBy(0, d); }
+}
 /* Mỗi bài khóa có nút bật/tắt pinyin và dịch nghĩa riêng, lưu theo từng bài khóa */
 function readingCardKey(lid, ti){ return state.currentLevel+'-'+lid+'-'+ti; }
 function readingCardOpts(lid, ti){
@@ -4004,7 +4024,7 @@ function attachHandlers(){
     if(!state.levels[lv]) return; const m = gStarMap(lv);
     if(m[k]) delete m[k]; else m[k] = {at: Date.now()};
     saveState();
-    if(state.page==='gramSum' && !state.gramLesson){ const y = window.scrollY; render(); window.scrollTo(0,y); return; }
+    if(state.page==='gramSum' && !state.gramLesson){ keepScroll(); return; }
     const on = !!m[k];
     document.querySelectorAll('[data-gstar]').forEach(x=>{ if(x.dataset.gstar!==b.dataset.gstar) return;
       x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.title = on?'Bỏ gắn sao':'Gắn sao: ngữ pháp cần học kỹ';
@@ -4041,15 +4061,29 @@ function attachHandlers(){
   document.querySelectorAll('[data-star]').forEach(el=>{
     el.addEventListener('click', (e)=>{
       e.stopPropagation();
-      toggleStar(decodeURIComponent(el.dataset.star));
-      render();
+      const key = decodeURIComponent(el.dataset.star);
+      toggleStar(key);
+      const card = el.closest('.vcard'), bar = document.getElementById('vocabStarBar');
+      if(state.page!=='lesson' || !card || !bar){ keepScroll(); return; }
+      const on = !!starMap()[key], h = key.slice(key.indexOf('|')+1);
+      keepPos(card, ()=>{
+        el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+        el.title = on? 'Bỏ gắn sao':'Gắn sao: từ cần học kỹ';
+        el.setAttribute('aria-label', (on?'Bỏ gắn sao ':'Gắn sao ')+h);
+        card.classList.toggle('starred', on);
+        const l = curLessons().find(x=>x.id===state.currentLesson);
+        const total = starredVocab().length;
+        bar.querySelector('.sb-n-lesson').textContent = l? l.vocab.filter(v=>isStarred(l.id,v.h)).length : 0;
+        bar.querySelector('.sb-n-total').textContent = total;
+        const btn = bar.querySelector('[data-go]'); if(btn) btn.hidden = !total;
+      });
     });
   });
   document.querySelectorAll('[data-unstar]').forEach(el=>{
     el.addEventListener('click', (e)=>{
       e.stopPropagation();
       toggleStar(decodeURIComponent(el.dataset.unstar));
-      render();
+      keepScroll();
     });
   });
   const startStarBtn = document.getElementById('btnStartStarQuiz');
@@ -4149,7 +4183,7 @@ function attachHandlers(){
     el.addEventListener('click', ()=>{
       const key = el.dataset.flip;
       flippedCards[key] = !flippedCards[key];
-      render();
+      keepPos(el, ()=> el.classList.toggle('flipped', !!flippedCards[key]));
     });
   });
   document.querySelectorAll('[data-answer]').forEach(el=>{
@@ -4160,7 +4194,7 @@ function attachHandlers(){
       if(e.target.closest('textarea, button')) return;
       const key = state.currentLevel+'_'+decodeURIComponent(el.dataset.flipWrong);
       reviewFlipped[key] = !reviewFlipped[key];
-      render();
+      keepScroll();
     });
   });
   const flipAllBtn = document.getElementById('btnFlipAllReview');
@@ -4168,7 +4202,7 @@ function attachHandlers(){
     const keys = Object.keys(curLevelState().wrongWords).map(h=>state.currentLevel+'_'+h);
     const allOn = keys.every(k=>reviewFlipped[k]);
     keys.forEach(k=>{ reviewFlipped[k] = !allOn; });
-    render();
+    keepScroll();
   });
   document.querySelectorAll('[data-mastered]').forEach(el=>{
     el.addEventListener('click', ()=>{
@@ -4176,7 +4210,7 @@ function attachHandlers(){
       delete curLevelState().wrongWords[h];
       delete reviewFlipped[state.currentLevel+'_'+h];
       saveState();
-      render();
+      keepScroll();
     });
   });
   document.querySelectorAll('[data-note]').forEach(el=>{
