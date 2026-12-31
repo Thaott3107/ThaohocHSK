@@ -465,6 +465,21 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 .gs-sum:hover{background:var(--bg);}
 .gs-card.tip .gs-sum:hover{background:transparent;}
 .gs-sum .gs-t{flex:1;margin:0;}
+.gstar{width:32px;height:32px;border-radius:50%;border:2.25px solid var(--line-strong);background:var(--paper);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto;transition:transform .12s ease;}
+.gstar svg{width:17px;height:17px;}
+.gstar:hover{color:var(--star);transform:scale(1.06);}
+.gstar.on{color:var(--gold);border-color:var(--gold);background:var(--gold-soft);}
+.gstar.on svg{fill:currentColor;}
+.gstar:focus-visible{outline:2px solid var(--star);outline-offset:2px;}
+.gs-card.starred{border-color:var(--star);}
+.gram-card{position:relative;}
+.gram-card .gstar{position:absolute;top:16px;right:16px;}
+.gram-card .gt{padding-right:44px;}
+.gram-card.starred{border-color:var(--star);}
+.gs-lb{font-size:12px;font-weight:800;background:var(--brand-solid);color:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap;flex:0 0 auto;}
+.gs-starsec{margin:6px 0 22px;}
+.gs-starsec h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:6px;}
+.gs-starsec h2 svg{width:20px;height:20px;fill:var(--star);color:var(--star);}
 .gs-meta{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;}
 .gs-chev{width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--ink-soft);transition:transform .15s;flex:0 0 auto;}
 .gs-card[open] .gs-chev{transform:rotate(180deg);background:var(--jade-soft);color:var(--jade);}
@@ -2169,23 +2184,27 @@ function renderGrammarSummary(){
   const isTip = g=>/^Mẹo/.test(g.title);
   const items = ls.reduce((n,l)=>n+l.grammar.filter(g=>!isTip(g)).length,0);
   const tips = ls.reduce((n,l)=>n+l.grammar.filter(isTip).length,0);
-  const head = sumHead('法','Tổng hợp ngữ pháp',`Các điểm ngữ pháp ${LEVELS[state.currentLevel].name} theo từng bài.`,
-      [[items,'điểm ngữ pháp'],[tips,'mẹo nhỏ'],[ls.length,'bài học']]);
-  const l = state.gramLesson && ls.find(x=>x.id===state.gramLesson);
-  if(!l){
-    const pv = l=>l.grammar.filter(g=>!isTip(g)).map(g=>g.title.replace(/^\d+\.\s*/,'').replace(/\s*\(.*$/,'')).join(' · ');
-    return head + lessonCards(ls, 'data-gl-open', l=>{ const t=l.grammar.filter(isTip).length; return `<b>${l.grammar.length-t}</b> điểm ngữ pháp${t? ` · ${t} mẹo nhỏ`:''}`; }, pv);
-  }
-  return head + lessonHead(l, 'data-gl-open', `${l.grammar.length} mục`)
-  + `<div class="sum-tools" data-sum="g1" data-cur="${l.id}"><input class="sum-search" type="search" placeholder="Tìm trong bài này: điểm ngữ pháp, cấu trúc…"></div>
-    <div class="sum-list" id="sumList"><section class="sum-sec" data-lid="${l.id}">
-      ${l.grammar.map(g=>`<details class="gs-card ${isTip(g)?'tip':''}" data-q="${(g.title+' '+g.explain).toLowerCase().replace(/"/g,'')}">
-        <summary class="gs-sum"><span class="gs-t">${g.title}</span><span class="gs-meta">${(g.examples||[]).length? (g.examples||[]).length+' ví dụ':''}</span><span class="gs-chev">▾</span></summary>
+  const nStar = l=>l.grammar.filter(g=>isGStarred(l.id,g)).length;
+  const gCard = (l,g,badge)=>{ const on=isGStarred(l.id,g); return `<details class="gs-card ${isTip(g)?'tip':''} ${on?'starred':''}" data-q="${(g.title+' '+g.explain).toLowerCase().replace(/"/g,'')}" data-st="${on?1:0}">
+        <summary class="gs-sum">${badge? `<span class="gs-lb">Bài ${l.id}</span>`:''}<span class="gs-t">${g.title}</span><span class="gs-meta">${(g.examples||[]).length? (g.examples||[]).length+' ví dụ':''}</span>${gStarBtn(l.id,g)}<span class="gs-chev">▾</span></summary>
         <div class="gs-body">
           <div class="gs-e">${gramExplainHtml(g.explain)}</div>
           ${(g.examples||[]).map(ex=>`<div class="gs-ex"><div class="hanzi gs-ex-cn">${ex.cn} ${spkBtn(ex.cn,'small')}</div><div class="gs-ex-py">${ex.py}</div><div class="gs-ex-vn">${ex.vn}</div></div>`).join('')}
         </div>
-      </details>`).join('')}
+      </details>`; };
+  const totalG = ls.reduce((n,l)=>n+nStar(l),0);
+  const head = sumHead('法','Tổng hợp ngữ pháp',`Các điểm ngữ pháp ${LEVELS[state.currentLevel].name} theo từng bài.`,
+      [[items,'điểm ngữ pháp'],[tips,'mẹo nhỏ'],[ls.length,'bài học'],[totalG,'điểm gắn sao']]);
+  const l = state.gramLesson && ls.find(x=>x.id===state.gramLesson);
+  if(!l){
+    const pv = l=>l.grammar.filter(g=>!isTip(g)).map(g=>g.title.replace(/^\d+\.\s*/,'').replace(/\s*\(.*$/,'')).join(' · ');
+    const starSec = totalG ? `<div class="gs-starsec"><h2>${STAR_SVG}Ngữ pháp đã gắn sao (${totalG})</h2>${ls.map(l=>l.grammar.filter(g=>isGStarred(l.id,g)).map(g=>gCard(l,g,true)).join('')).join('')}</div>` : '';
+    return head + starSec + lessonCards(ls, 'data-gl-open', l=>{ const t=l.grammar.filter(isTip).length, s=nStar(l); return `<b>${l.grammar.length-t}</b> điểm ngữ pháp${t? ` · ${t} mẹo nhỏ`:''}${s? ` · ★ ${s}`:''}`; }, pv);
+  }
+  return head + lessonHead(l, 'data-gl-open', `${l.grammar.length} mục`)
+  + `<div class="sum-tools" data-sum="g1" data-cur="${l.id}"><input class="sum-search" type="search" placeholder="Tìm trong bài này: điểm ngữ pháp, cấu trúc…"><label class="sum-star"><input type="checkbox" class="sum-staronly"> Chỉ điểm gắn sao</label></div>
+    <div class="sum-list" id="sumList"><section class="sum-sec" data-lid="${l.id}">
+      ${l.grammar.map(g=>gCard(l,g,false)).join('')}
     </section><div class="empty sum-none" hidden>Không tìm thấy điểm ngữ pháp phù hợp.</div></div>`;
 }
 /* -------- Màn hình chọn khóa học (mở web là thấy) -------- */
@@ -2372,8 +2391,9 @@ function renderLesson(id){
   } else if(tab==='reading'){
     body = renderReading(l);
   } else if(tab==='grammar'){
-    body = hasGrammar ? l.grammar.map(g=>`
-      <div class="gram-card">
+    body = hasGrammar ? `<div class="star-bar"><span><span class="sb-ico">${STAR_SVG}</span>Bấm ngôi sao ở góc mỗi điểm ngữ pháp để đánh dấu phần cần học kỹ · Bài này: <b>${l.grammar.filter(g=>isGStarred(l.id,g)).length}</b></span><button class="btn btn-ghost" data-go="gramSum">Xem tổng hợp ngữ pháp →</button></div>` + l.grammar.map(g=>`
+      <div class="gram-card ${isGStarred(l.id,g)?'starred':''}">
+        ${gStarBtn(l.id,g)}
         <div class="gt">${g.title}</div>
         <div class="ge">${gramExplainHtml(g.explain)}</div>
         ${(g.examples||[]).map(ex=>`
@@ -2422,6 +2442,14 @@ function starredVocab(){
   const m = starMap(), out = [];
   curLessons().forEach(l=>l.vocab.forEach(v=>{ if(m[starKey(l.id,v.h)]) out.push({...v, lessonId:l.id}); }));
   return out;
+}
+/* Gắn sao điểm ngữ pháp: lưu riêng ở levels[lv].gstarred (khóa = "bài|tiêu đề"), không ảnh hưởng từ vựng gắn sao */
+function gStarMap(lv){ const L = state.levels[lv||state.currentLevel]; if(!L.gstarred) L.gstarred = {}; return L.gstarred; }
+function gKey(lid, g){ return lid+'|'+g.title; }
+function isGStarred(lid, g){ return !!gStarMap()[gKey(lid,g)]; }
+function gStarBtn(lid, g){
+  const on = isGStarred(lid,g);
+  return `<button type="button" class="gstar ${on?'on':''}" data-gstar="${state.currentLevel}|${encodeURIComponent(gKey(lid,g))}" title="${on?'Bỏ gắn sao':'Gắn sao: ngữ pháp cần học kỹ'}" aria-label="${on?'Bỏ gắn sao':'Gắn sao'}" aria-pressed="${on}">${STAR_SVG}</button>`;
 }
 function toggleStar(key){
   const m = starMap();
@@ -3969,6 +3997,19 @@ function attachHandlers(){
     saveState();
     const on = !!L.starred[k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
     const row = b.closest('.vr'); if(row) row.dataset.st = on? '1':'0';
+  }));
+  document.querySelectorAll('[data-gstar]').forEach(b=>b.addEventListener('click', (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    const i = b.dataset.gstar.indexOf('|'); const lv = b.dataset.gstar.slice(0,i), k = decodeURIComponent(b.dataset.gstar.slice(i+1));
+    if(!state.levels[lv]) return; const m = gStarMap(lv);
+    if(m[k]) delete m[k]; else m[k] = {at: Date.now()};
+    saveState();
+    if(state.page==='gramSum' && !state.gramLesson){ const y = window.scrollY; render(); window.scrollTo(0,y); return; }
+    const on = !!m[k];
+    document.querySelectorAll('[data-gstar]').forEach(x=>{ if(x.dataset.gstar!==b.dataset.gstar) return;
+      x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.title = on?'Bỏ gắn sao':'Gắn sao: ngữ pháp cần học kỹ';
+      const c = x.closest('.gs-card,.gram-card'); if(c){ c.classList.toggle('starred', on); if(c.dataset.st!==undefined) c.dataset.st = on?'1':'0'; } });
+    const sb = document.querySelector('.star-bar b'); if(sb && state.page==='lesson') sb.textContent = document.querySelectorAll('.gram-card.starred').length;
   }));
   document.querySelectorAll('[data-sum]').forEach(tb=>{
     const q = tb.querySelector('.sum-search'), f = tb.querySelector('.sum-filter'), so = tb.querySelector('.sum-staronly');
