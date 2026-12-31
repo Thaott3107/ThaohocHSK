@@ -765,6 +765,26 @@ p.page-sub{color:var(--ink-soft);margin:0;font-size:14.5px;}
 .wr-kind{font-size:11.5px;font-weight:800;color:var(--cta-deep);background:var(--gold-soft);border-radius:999px;padding:2px 9px;}
 .wr-m{font-size:13.5px;font-weight:700;color:var(--ink-soft);margin-top:6px;}
 .wr-hz{font-size:18px;}
+.sum-test{max-width:900px;background:var(--paper);border:2.25px solid var(--line-strong);border-left:5px solid var(--cta);border-radius:14px;padding:14px 16px;margin:0 0 16px;}
+.stb-head{display:flex;gap:10px;align-items:flex-start;}
+.stb-ic{font-size:20px;line-height:1.2;}
+.stb-t{font-weight:800;font-size:15.5px;color:var(--ink);}
+.stb-d{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.5;}
+.stb-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;}
+.stb-n{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink-soft);}
+.stb-sel{border:2.25px solid var(--line-strong);border-radius:10px;padding:6px 8px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink);}
+.sum-test .btn-primary:disabled{opacity:.6;}
+.sum-build summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.sum-build summary::-webkit-details-marker{display:none;}
+.sum-build summary .stb-t{flex:1;}
+.sum-build[open] .gs-chev{transform:rotate(180deg);background:var(--jade-soft);color:var(--jade);}
+.stb-body{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);}
+.stb-lbl{font-size:13.5px;font-weight:800;color:var(--ink-soft);margin-bottom:8px;}
+.stb-link{background:none;border:0;padding:0 2px;font:inherit;font-size:13px;font-weight:700;color:var(--jade);text-decoration:underline;cursor:pointer;}
+.stb-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.stb-chip{border:2.25px solid var(--line-strong);background:var(--paper);color:var(--ink-soft);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.stb-chip.on{background:var(--brand-solid);border-color:var(--brand-solid);color:var(--on-brand);}
+.stb-bottom{max-width:900px;margin-top:16px;}
 .srs-card{display:flex;gap:18px;align-items:center;background:var(--surface-strong);color:#fff;border-radius:22px 10px 22px 10px;padding:18px 22px;margin-bottom:18px;}
 .srs-card-n{display:flex;flex-direction:column;align-items:center;min-width:88px;text-align:center;}
 .srs-card-n b{font-size:44px;line-height:1;font-weight:800;color:var(--cta);}
@@ -2171,7 +2191,7 @@ function renderTopicVocab(){
   const isStar = w=> w.src.some(s=>!!((state.levels[s.lv]||{}).starred||{})[s.lid+'|'+w.h]);
   const g = state.vocabTopic && groups.find(x=>x.c===state.vocabTopic);
   if(!g){
-    return `<div class="vk-hint">Chọn một chủ đề để mở danh sách từ vựng của chủ đề đó.</div>
+    return sumBuilder('topic', groups) + `<div class="vk-hint">Chọn một chủ đề để mở danh sách từ vựng của chủ đề đó.</div>
     <div class="vk-grid">${groups.map(x=>{ const st = x.ws.filter(isStar).length;
       return `<button type="button" class="vk-card" data-tp-open="${x.c}">
         <span class="vk-card-ic">${TOPIC_ICON[x.c]||'•'}</span>
@@ -2187,14 +2207,91 @@ function renderTopicVocab(){
       <input class="sum-search" type="search" placeholder="Tìm trong chủ đề này: chữ Hán, pinyin hoặc nghĩa…">
       <label class="sum-star"><input type="checkbox" class="sum-staronly"> Chỉ từ gắn sao</label>
     </div>
+    ${sumTestBar()}
     <div class="sum-list" id="sumList">
       <section class="sum-sec" data-lid="${g.c}">
         <div class="vr-list">${g.ws.map((w,i)=>{ const ms=[...new Set(w.src.map(s=>s.m))];
           const s0 = w.src.find(s=>s.lv===state.currentLevel) || w.src[0];
           const on = w.src.some(s=>!!((state.levels[s.lv]||{}).starred||{})[s.lid+'|'+w.h]);
-          return wordRow({...w, m:ms.join('; ')}, i+1, `<span class="vr-srcs">${w.src.map(srcBadge).join('')}</span>`, {lv:s0.lv, lid:s0.lid, on}); }).join('')}</div>
+          return wordRow({...w, m:ms.join('; ')}, i+1, `<span class="vr-srcs">${w.src.map(srcBadge).join('')}</span>`, {lv:s0.lv, lid:s0.lid, on}).replace('<div class="vr" ', `<div class="vr" data-i="${i}" `); }).join('')}</div>
       </section>
-      <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`;
+      <div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>
+    ${sumTestBottom()}`;
+}
+
+/* ===== Kiểm tra từ vựng ngay trong trang Tổng hợp từ vựng =====
+   - Mở 1 bài / 1 chủ đề: kiểm tra đúng các từ đang hiện (theo ô tìm kiếm và "Chỉ từ gắn sao").
+   - Trang danh sách bài / chủ đề: chọn nhiều bài hoặc chủ đề để kiểm tra một lượt. */
+let customQuiz = null, sumBuildOpen = false;
+const sumSel = {lesson:new Set(), topic:new Set()};
+function topicItem(w){
+  const s0 = w.src.find(s=>s.lv===state.currentLevel) || w.src[0];
+  return {...w, m:[...new Set(w.src.map(s=>s.m))].join('; '), lessonId:s0.lid, lv:s0.lv};
+}
+function topicStarred(w){ return w.src.some(s=>!!((state.levels[s.lv]||{}).starred||{})[s.lid+'|'+w.h]); }
+function sumTestN(){ return +(state.sumTestN||0); }
+function sumNSelect(){ return `<label class="stb-n">Số câu <select class="stb-sel" data-sum-n>${[[0,'Tất cả'],[10,'10'],[20,'20'],[30,'30']].map(([v,t])=>`<option value="${v}" ${sumTestN()===v?'selected':''}>${t}</option>`).join('')}</select></label>`; }
+function sumTestBar(){
+  return `<div class="sum-test" id="sumTest">
+    <div class="stb-head"><span class="stb-ic">📝</span><div><div class="stb-t">Kiểm tra từ vựng</div><div class="stb-d">Kiểm tra các từ đang hiện bên dưới (lọc được bằng ô tìm kiếm và "Chỉ từ gắn sao"), trộn 4 dạng câu hỏi.</div></div></div>
+    <div class="stb-row">${sumNSelect()}<button type="button" class="btn btn-primary" data-sum-test>Kiểm tra →</button></div>
+  </div>`;
+}
+function sumTestBottom(){ return `<div class="cta-row stb-bottom"><button type="button" class="btn btn-primary" data-sum-test>Kiểm tra →</button></div>`; }
+function sumBuilder(kind, list){
+  const sel = sumSel[kind];
+  const chips = kind==='lesson'
+    ? list.map(l=>`<button type="button" class="stb-chip ${sel.has(l.id)?'on':''}" data-sb="${l.id}">Bài ${l.id}</button>`).join('')
+    : list.map(g=>`<button type="button" class="stb-chip ${sel.has(g.c)?'on':''}" data-sb="${g.c}">${TOPIC_ICON[g.c]||''} ${g.n}</button>`).join('');
+  return `<details class="sum-test sum-build" id="sumBuild" data-kind="${kind}" ${sumBuildOpen?'open':''}>
+    <summary><span class="stb-ic">📝</span><span class="stb-t">${kind==='lesson'?'Kiểm tra từ vựng nhiều bài một lượt':'Kiểm tra từ vựng theo chủ đề'}</span><span class="gs-chev">▾</span></summary>
+    <div class="stb-body">
+      <div class="stb-lbl">${kind==='lesson'?'Chọn bài':'Chọn chủ đề'} <button type="button" class="stb-link" data-sb-all="1">Chọn tất cả</button> · <button type="button" class="stb-link" data-sb-all="0">Bỏ chọn</button></div>
+      <div class="stb-chips">${chips}</div>
+      <div class="stb-row"><label class="sum-star"><input type="checkbox" id="sbStar" ${state.sumTestStar?'checked':''}> Chỉ từ gắn sao</label>${sumNSelect()}<button type="button" class="btn btn-primary" data-sum-test>Kiểm tra →</button></div>
+    </div>
+  </details>`;
+}
+/* Gom danh sách từ sẽ kiểm tra theo đúng màn hình đang mở */
+function sumTestPlan(){
+  const lv = LEVELS[state.currentLevel];
+  if(state.vocabSumMode==='topic'){
+    const groups = topicGroups();
+    const g = state.vocabTopic && groups.find(x=>x.c===state.vocabTopic);
+    if(g){
+      const rows = [...document.querySelectorAll('#sumList .vr[data-i]')].filter(r=>!r.hidden && !r.closest('[hidden]'));
+      const items = rows.map(r=>topicItem(g.ws[+r.dataset.i])).filter(Boolean);
+      return {items, title:`Kiểm tra chủ đề · ${g.n}`};
+    }
+    const chosen = groups.filter(x=>sumSel.topic.has(x.c)), seen = new Set(), items = [];
+    chosen.forEach(x=>x.ws.forEach(w=>{ if(!seen.has(w.h) && (!state.sumTestStar || topicStarred(w))){ seen.add(w.h); items.push(topicItem(w)); } }));
+    return {items, title: chosen.length===1 ? `Kiểm tra chủ đề · ${chosen[0].n}` : `Kiểm tra ${chosen.length} chủ đề`, needSel: !chosen.length};
+  }
+  const ls = curLessons().filter(l=>l.vocab.length);
+  const l = state.vocabLesson && ls.find(x=>x.id===state.vocabLesson);
+  if(l){
+    const rows = [...document.querySelectorAll('#sumList .vr[data-i]')].filter(r=>!r.hidden && !r.closest('[hidden]'));
+    const items = rows.map(r=>l.vocab[+r.dataset.i]).filter(Boolean).map(v=>({...v, lessonId:l.id, lv:state.currentLevel}));
+    return {items, title:`Kiểm tra từ vựng · Bài ${l.id}`};
+  }
+  const chosen = ls.filter(x=>sumSel.lesson.has(x.id)), items = [];
+  chosen.forEach(x=>x.vocab.forEach(v=>{ if(!state.sumTestStar || isStarred(x.id, v.h)) items.push({...v, lessonId:x.id, lv:state.currentLevel}); }));
+  const ids = chosen.map(x=>x.id);
+  return {items, title: !ids.length ? '' : ids.length<=6 ? `Kiểm tra từ vựng · Bài ${ids.join(', ')}` : `Kiểm tra từ vựng · ${ids.length} bài`, needSel: !ids.length};
+}
+function updateSumTest(){
+  const btns = document.querySelectorAll('[data-sum-test]'); if(!btns.length) return;
+  const plan = sumTestPlan(), total = plan.items.length, n = sumTestN(), take = n && total>n ? n : total;
+  const txt = plan.needSel ? (state.vocabSumMode==='topic' ? 'Chọn ít nhất 1 chủ đề' : 'Chọn ít nhất 1 bài')
+    : !total ? 'Không có từ nào để kiểm tra'
+    : take<total ? `Kiểm tra ${take} từ ngẫu nhiên (trong ${total}) →` : `Kiểm tra ${total} từ →`;
+  btns.forEach(b=>{ b.textContent = txt; b.disabled = !total; });
+}
+function startSumTest(){
+  const plan = sumTestPlan(); if(!plan.items.length) return;
+  customQuiz = {items: plan.items, title: plan.title, n: sumTestN()};
+  buildQuiz('custom');
+  go('quiz', 'custom');
 }
 /* -------- Tổng hợp từ vựng & ngữ pháp (bản giao diện) -------- */
 function sumHead(icon, title, sub, chips){
@@ -2245,16 +2342,18 @@ function renderLessonVocab(ls){
   const l = state.vocabLesson && ls.find(x=>x.id===state.vocabLesson);
   if(!l){
     const pv = l=>l.vocab.slice(0,5).map(v=>v.h).join(' · '); pv.hz = true;
-    return lessonCards(ls, 'data-vl-open', l=>{ const st = l.vocab.filter(v=>isStarred(l.id,v.h)).length; return `<b>${l.vocab.length}</b> từ${st? ` · ★ ${st}`:''}`; }, null);
+    return sumBuilder('lesson', ls) + lessonCards(ls, 'data-vl-open', l=>{ const st = l.vocab.filter(v=>isStarred(l.id,v.h)).length; return `<b>${l.vocab.length}</b> từ${st? ` · ★ ${st}`:''}`; }, null);
   }
   return lessonHead(l, 'data-vl-open', `${l.vocab.length} từ vựng`)
   + `<div class="sum-tools" data-sum="v1" data-cur="${l.id}">
       <input class="sum-search" type="search" placeholder="Tìm trong bài này: chữ Hán, pinyin hoặc nghĩa…">
       <label class="sum-star"><input type="checkbox" class="sum-staronly"> Chỉ từ gắn sao</label>
     </div>
+    ${sumTestBar()}
     <div class="sum-list" id="sumList"><section class="sum-sec" data-lid="${l.id}">
-      <div class="vr-list">${l.vocab.map((v,i)=>wordRow(v, i+1, '', {lv:state.currentLevel, lid:l.id, on:isStarred(l.id,v.h)})).join('')}</div>
-    </section><div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>`;
+      <div class="vr-list">${l.vocab.map((v,i)=>wordRow(v, i+1, '', {lv:state.currentLevel, lid:l.id, on:isStarred(l.id,v.h)}).replace('<div class="vr" ', `<div class="vr" data-i="${i}" `)).join('')}</div>
+    </section><div class="empty sum-none" hidden>Không tìm thấy từ phù hợp.</div></div>
+    ${sumTestBottom()}`;
 }
 function renderGrammarSummary(){
   const ls = curLessons().filter(l=>l.grammar && l.grammar.length);
@@ -2946,7 +3045,7 @@ function wordDistractors(v, kind){
   return pick(base, 3);
 }
 function makeQ(v, kind){
-  const q = {h:v.h, p:v.p, m:v.m, type:v.type, e:v.e, ep:v.ep, et:v.et, wordLessonId:v.lessonId, kind};
+  const q = {h:v.h, p:v.p, m:v.m, type:v.type, e:v.e, ep:v.ep, et:v.et, wordLessonId:v.lessonId, wordLevel:v.lv, kind};
   if(kind==='mean'){ q.correct = v.m; q.options = shuffle([v.m, ...meanDistractors(v)]); return q; }
   if(kind==='listen'){
     q.seg = wordSegOf(v.h, v.p); if(!q.seg) return null;
@@ -2979,7 +3078,7 @@ function sentHighlight(q){ return q.e.split(q.h).map(escHtml).join(`<b class="qf
 const SRS_DAYS = [0,1,3,7,14,30,60], SRS_SESSION = 30;
 function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function dayAfter(n){ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return ymd(d); }
-function srsMap(){ const L = curLevelState(); if(!L.srs) L.srs = {}; return L.srs; }
+function srsMap(lv){ const L = state.levels[lv||state.currentLevel]; if(!L.srs) L.srs = {}; return L.srs; }
 function srsWord(key){
   const i = key.indexOf('|'), lid = +key.slice(0,i), h = key.slice(i+1);
   const l = curLessons().find(x=>x.id===lid), v = l && l.vocab.find(x=>x.h===h);
@@ -2990,8 +3089,8 @@ function srsDue(){
   for(const [k,r] of Object.entries(srsMap())){ if(r && r.due<=t){ const v = srsWord(k); if(v) out.push({v, r}); } }
   return out.sort((a,b)=> a.r.due<b.r.due ? -1 : a.r.due>b.r.due ? 1 : (a.r.b||0)-(b.r.b||0));
 }
-function srsRecord(lid, h, ok){
-  const m = srsMap(), k = lid+'|'+h, r = m[k], t = dayAfter(0), now = Date.now();
+function srsRecord(lid, h, ok, lv){
+  const m = srsMap(lv), k = lid+'|'+h, r = m[k], t = dayAfter(0), now = Date.now();
   if(ok){
     if(!r){ m[k] = {b:1, due:dayAfter(1), c:1, w:0, t:now}; return; }
     r.c = (r.c||0)+1; r.t = now;
@@ -3076,6 +3175,9 @@ function buildQuiz(lessonId, onlyLesson){
     items = shuffle(pool).slice(0, Math.min(20, pool.length));
   } else if(lessonId==='srs'){
     items = srsDue().slice(0, SRS_SESSION).map(x=>x.v);
+  } else if(lessonId==='custom'){
+    const c = customQuiz || {items:[]};
+    items = c.n && c.items.length > c.n ? shuffle(c.items).slice(0, c.n) : c.items.slice();
   } else {
     const l = curLessons().find(x=>x.id===lessonId);
     items = l ? l.vocab.map(v=>({...v, lessonId})) : [];
@@ -3115,7 +3217,7 @@ function renderWrongReview(qs){
           <span class="wr-p">${w.p}</span>
           ${w.type? `<span class="vtype">${w.type}</span>`:''}
           ${w.kind ? `<span class="wr-kind">${QKIND_SHORT[w.kind]||''}</span>` : ''}
-          <span class="wr-lesson">Bài ${w.wordLessonId}</span>
+          <span class="wr-lesson">${w.wordLevel && w.wordLevel!==state.currentLevel ? (w.wordLevel==='hsk2'?'HSK 2 · ':'HSK 3 · ') : ''}Bài ${w.wordLessonId}</span>
         </div>
         ${w.kind && w.kind!=='mean' ? `<div class="wr-m">${w.m||''}</div>` : ''}
         <div class="wr-ans">
@@ -3158,6 +3260,13 @@ function renderQuiz(lessonId){
       <div class="cta-row"><button class="btn btn-ghost" data-go="path">Quay lại lộ trình</button></div>`;
     }
     if(!quizState || quizState.lessonId!=='all'){ buildQuiz('all'); }
+  } else if(lessonId==='custom'){
+    if(!customQuiz || !customQuiz.items.length){
+      return `<div class="topline"><div><h1 class="page-title">Kiểm tra từ vựng</h1></div></div>
+      <div class="panel"><div class="empty">Chưa chọn từ nào để kiểm tra. Mở Tổng hợp từ vựng, chọn bài hoặc chủ đề rồi bấm Kiểm tra.</div></div>
+      <div class="cta-row"><button class="btn btn-ghost" data-go="vocabSum">Về Tổng hợp từ vựng</button></div>`;
+    }
+    if(!quizState || quizState.lessonId!=='custom') buildQuiz('custom');
   } else if(lessonId==='srs'){
     if(!quizState || quizState.lessonId!=='srs'){
       if(!srsDue().length){
@@ -3177,20 +3286,20 @@ function renderQuiz(lessonId){
     if(!quizState || quizState.lessonId!==lessonId){ buildQuiz(lessonId); }
   }
   const qs = quizState;
-  const titleTxt = lessonId==='srs' ? 'Ôn tập hôm nay' : lessonId==='all' ? 'Kiểm tra tổng thể' : lessonId==='wrong' ? 'Kiểm tra từ sai' : lessonId==='starred' ? ('Kiểm tra từ gắn sao'+(qs.onlyLesson!==undefined?' · Bài '+qs.onlyLesson:' · tất cả các bài')) : `Kiểm tra: Bài ${lessonId}`;
+  const titleTxt = lessonId==='custom' ? (customQuiz && customQuiz.title || 'Kiểm tra từ vựng') : lessonId==='srs' ? 'Ôn tập hôm nay' : lessonId==='all' ? 'Kiểm tra tổng thể' : lessonId==='wrong' ? 'Kiểm tra từ sai' : lessonId==='starred' ? ('Kiểm tra từ gắn sao'+(qs.onlyLesson!==undefined?' · Bài '+qs.onlyLesson:' · tất cả các bài')) : `Kiểm tra: Bài ${lessonId}`;
   if(qs.idx >= qs.questions.length){
     stopQuizMusic();
     const pct = Math.round((qs.correct/qs.questions.length)*100);
     return `
-    <div class="topline"><div><h1 class="page-title">Kết quả ${lessonId==='srs'?'ôn tập hôm nay':lessonId==='all'?'kiểm tra tổng thể':lessonId==='wrong'?'kiểm tra từ sai':lessonId==='starred'?'kiểm tra từ gắn sao':'bài kiểm tra'}</h1></div></div>
+    <div class="topline"><div><h1 class="page-title">Kết quả ${lessonId==='custom'?'kiểm tra từ vựng':lessonId==='srs'?'ôn tập hôm nay':lessonId==='all'?'kiểm tra tổng thể':lessonId==='wrong'?'kiểm tra từ sai':lessonId==='starred'?'kiểm tra từ gắn sao':'bài kiểm tra'}</h1></div></div>
     <div class="quiz-box result-box panel">
       <div class="rscore">${qs.correct}/${qs.questions.length}</div>
       <div class="rlbl">${pct}% chính xác${qs.isRetry? ' · lượt làm lại từ sai':''}</div>
       <div class="cta-row" style="justify-content:center">
         ${qs.wrongList.length? `<button class="btn btn-primary" id="btnRetryWrong">↻ Làm lại ${qs.wrongList.length} từ sai</button>`:''}
         ${lessonId==='srs' ? (srsDue().length ? `<button class="btn btn-ghost" id="btnRetryFull">Ôn tiếp ${Math.min(srsDue().length, SRS_SESSION)} từ</button>` : '') : `<button class="btn btn-ghost" id="btnRetryFull">Làm lại toàn bộ</button>`}
-        <button class="btn ${qs.wrongList.length?'btn-ghost':'btn-primary'}" data-go="${lessonId==='srs'?'srs':'path'}">${lessonId==='srs'?'Về lịch ôn':'Về lộ trình'}</button>
-        ${lessonId==='srs' ? '' : lessonId==='starred' ? `<button class="btn btn-ghost" data-go="quiz" data-id="starred">Về thẻ từ gắn sao</button>` : (lessonId!=='all' && lessonId!=='wrong') ? `<button class="btn btn-ghost" data-go="lesson" data-id="${lessonId}">Xem lại bài học</button>` : `<button class="btn btn-ghost" data-go="review">Ôn từ sai</button>`}
+        <button class="btn ${qs.wrongList.length?'btn-ghost':'btn-primary'}" data-go="${lessonId==='srs'?'srs':lessonId==='custom'?'vocabSum':'path'}">${lessonId==='srs'?'Về lịch ôn':lessonId==='custom'?'Về Tổng hợp từ vựng':'Về lộ trình'}</button>
+        ${lessonId==='srs' ? '' : lessonId==='custom' ? `<button class="btn btn-ghost" data-go="review">Ôn từ sai</button>` : lessonId==='starred' ? `<button class="btn btn-ghost" data-go="quiz" data-id="starred">Về thẻ từ gắn sao</button>` : (lessonId!=='all' && lessonId!=='wrong') ? `<button class="btn btn-ghost" data-go="lesson" data-id="${lessonId}">Xem lại bài học</button>` : `<button class="btn btn-ghost" data-go="review">Ôn từ sai</button>`}
       </div>
     </div>
     ${renderWrongReview(qs)}`;
@@ -3234,7 +3343,7 @@ function renderQuiz(lessonId){
   const modeBar = (qs.idx===0 && !answered && !qs.isRetry) ? `<div class="qmode"><span class="qmode-l">Dạng câu hỏi:</span>${Object.entries(QMODE_LABEL).map(([k,t])=>`<button type="button" class="qmode-b ${(state.quizMode||'mix')===k?'on':''}" data-qmode="${k}">${t}</button>`).join('')}</div>` : '';
   return `
   <div class="topline">
-    <div><h1 class="page-title">${titleTxt}</h1><p class="page-sub">Câu ${qs.idx+1}/${qs.questions.length}${lessonId==='srs'? ' · ôn ngắt quãng' : lessonId==='all'? ' · tổng hợp từ các bài đã có nội dung': lessonId==='wrong'? ' · ôn lại các từ hay sai': lessonId==='starred'? ' · các từ bạn đã gắn sao':''}</p></div>
+    <div><h1 class="page-title">${titleTxt}</h1><p class="page-sub">Câu ${qs.idx+1}/${qs.questions.length}${lessonId==='custom'? ' · từ Tổng hợp từ vựng' : lessonId==='srs'? ' · ôn ngắt quãng' : lessonId==='all'? ' · tổng hợp từ các bài đã có nội dung': lessonId==='wrong'? ' · ôn lại các từ hay sai': lessonId==='starred'? ' · các từ bạn đã gắn sao':''}</p></div>
     <button class="btn btn-ghost" id="quizMusicToggle" title="Bật/tắt nhạc nền">${state.quizMusicOn? '🎵 Nhạc: Bật':'🔇 Nhạc: Tắt'}</button>
   </div>
   <div class="quiz-box">
@@ -3273,17 +3382,20 @@ function finishAnswer(ok, chosen){
   qs.answered = true;
   qs.selected = chosen;
   qs.lastOk = ok;
+  /* Từ của khóa khác (vd. từ HSK 2 khi kiểm tra theo chủ đề ở khóa HSK 3) được ghi vào đúng khóa của từ đó */
+  const lvKey = q.wordLevel && state.levels[q.wordLevel] ? q.wordLevel : state.currentLevel, LS = state.levels[lvKey];
   if(ok) qs.correct++;
   else {
     qs.wrongList.push({...q, chosen: chosen || '(bỏ trống)'});
-    const existing = curLevelState().wrongWords[q.h];
-    curLevelState().wrongWords[q.h] = {
+    if(!LS.wrongWords) LS.wrongWords = {};
+    const existing = LS.wrongWords[q.h];
+    LS.wrongWords[q.h] = {
       count: (existing? existing.count:0)+1,
       meaning: q.m || q.correct, pinyin: q.p, lessonId: q.wordLessonId,
       note: existing? existing.note : ''
     };
   }
-  if(q.wordLessonId!==undefined && q.wordLessonId!==null) srsRecord(q.wordLessonId, q.h, ok);
+  if(q.wordLessonId!==undefined && q.wordLessonId!==null) srsRecord(q.wordLessonId, q.h, ok, lvKey);
   saveState();
   render();
   const nb = document.getElementById('btnNextQuestion'), row = nb && nb.closest('.cta-row');
@@ -3297,7 +3409,7 @@ function nextQuestion(){
   qs.answered = false;
   qs.selected = null;
   if(qs.idx >= qs.questions.length){
-    if(qs.isRetry || qs.lessonId==='wrong' || qs.lessonId==='starred' || qs.lessonId==='srs'){ /* lượt ôn/làm lại từ sai: không ghi đè điểm chính thức */ }
+    if(qs.isRetry || qs.lessonId==='wrong' || qs.lessonId==='starred' || qs.lessonId==='srs' || qs.lessonId==='custom'){ /* lượt ôn/làm lại từ sai: không ghi đè điểm chính thức */ }
     else if(qs.lessonId!=='all'){
       curLevelState().scores[qs.lessonId] = {correct:qs.correct, total:qs.questions.length};
       if(!curLevelState().completedLessons.includes(qs.lessonId)) curLevelState().completedLessons.push(qs.lessonId);
@@ -4269,6 +4381,25 @@ function attachHandlers(){
   if(rfBtn) rfBtn.addEventListener('click', retryFullQuiz);
   const nextBtn = document.getElementById('btnNextQuestion');
   if(nextBtn) nextBtn.addEventListener('click', nextQuestion);
+  document.querySelectorAll('[data-sum-test]').forEach(b=>b.addEventListener('click', startSumTest));
+  document.querySelectorAll('[data-sum-n]').forEach(sel=>sel.addEventListener('change', ()=>{ state.sumTestN = +sel.value; saveState(); document.querySelectorAll('[data-sum-n]').forEach(x=>{ x.value = sel.value; }); updateSumTest(); }));
+  const sb = document.getElementById('sumBuild');
+  if(sb){
+    const kind = sb.dataset.kind, set = sumSel[kind];
+    sb.addEventListener('toggle', ()=>{ sumBuildOpen = sb.open; });
+    sb.querySelectorAll('[data-sb]').forEach(c=>c.addEventListener('click', ()=>{
+      const v = kind==='lesson' ? +c.dataset.sb : c.dataset.sb;
+      set.has(v) ? set.delete(v) : set.add(v); c.classList.toggle('on', set.has(v)); updateSumTest();
+    }));
+    sb.querySelectorAll('[data-sb-all]').forEach(a=>a.addEventListener('click', ()=>{
+      const on = a.dataset.sbAll==='1';
+      sb.querySelectorAll('[data-sb]').forEach(c=>{ const v = kind==='lesson' ? +c.dataset.sb : c.dataset.sb; on ? set.add(v) : set.delete(v); c.classList.toggle('on', on); });
+      updateSumTest();
+    }));
+    const st = document.getElementById('sbStar');
+    if(st) st.addEventListener('change', ()=>{ state.sumTestStar = st.checked; saveState(); updateSumTest(); });
+  }
+  updateSumTest();
   const ovSrs = document.getElementById('btnOverallQuizSrs');
   if(ovSrs) ovSrs.addEventListener('click', ()=>{ quizState = null; go('quiz','all'); });
   document.querySelectorAll('[data-qmode]').forEach(b=>b.addEventListener('click', ()=>{
@@ -4354,6 +4485,7 @@ function attachHandlers(){
         sec.hidden = !n; if(n) any = true;
       });
       const none = document.querySelector('#sumList .sum-none'); if(none) none.hidden = any;
+      updateSumTest();
     };
     q.addEventListener('input', apply); if(f) f.addEventListener('change', apply); if(so) so.addEventListener('change', apply);
   });
